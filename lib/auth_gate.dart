@@ -94,6 +94,10 @@ class _GateState extends State<_Gate> {
         ),
       );
     }
+    // ईमेल verify नहीं है, या यूज़रनेम पेंडिंग है: यूज़रनेम पेज न खोलें।
+    if (!widget.user.emailVerified) return 'pending';
+    final pending = data?['pendingUsername'] as String?;
+    if (pending != null && pending.isNotEmpty) return 'pending';
     return (name == null || name.isEmpty) ? null : name;
   }
 
