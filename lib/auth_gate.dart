@@ -118,6 +118,10 @@ class _GateState extends State<_Gate> {
             body: Center(child: Text('डेटा नहीं मिला, ऐप फिर से खोलें')),
           );
         }
+        if (snap.data == 'pending') {
+          // verify नहीं या यूज़रनेम पेंडिंग: होम नहीं, साइन-इन पर।
+          return LoginPage(settings: widget.settings);
+        }
         if (snap.data == null) {
           return UsernamePage(
             user: widget.user,
