@@ -235,44 +235,55 @@ class SettingsPage extends StatelessWidget {
                       change(s.copyWith(themeMode: set.first)),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text(
-                  tr.accent,
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
+              Card(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final value in _accentChoices)
-                      InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => change(s.copyWith(accent: value)),
-                        child: CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Color(value),
-                          child: s.accent == value
-                              ? const Icon(Icons.check, color: Colors.white)
-                              : null,
-                        ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Text(
+                        tr.accent,
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 10,
+                        children: [
+                          for (final value in _accentChoices)
+                            InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => change(s.copyWith(accent: value)),
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: Color(value),
+                                child: s.accent == value
+                                    ? const Icon(
+                                        Icons.check,
+                                        color: Colors.white,
+                                      )
+                                    : null,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.palette_outlined),
+                      title: Text(tr.customColour),
+                      subtitle: Text(
+                        '#${(s.accent & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
+                      ),
+                      onTap: () async {
+                        final value = await _askHex(context, tr, s.accent);
+                        if (value != null) change(s.copyWith(accent: value));
+                      },
+                    ),
                   ],
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.palette_outlined),
-                title: Text(tr.customColour),
-                subtitle: Text(
-                  '#${(s.accent & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
-                ),
-                onTap: () async {
-                  final value = await _askHex(context, tr, s.accent);
-                  if (value != null) change(s.copyWith(accent: value));
-                },
               ),
               _Section(tr.sectionBehaviour),
               ListTile(
