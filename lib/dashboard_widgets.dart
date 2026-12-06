@@ -39,7 +39,7 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark
             ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.28),
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: _border(context)),
         boxShadow: [
@@ -704,7 +704,7 @@ class GroupBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         color: dark
             ? Colors.white.withValues(alpha: 0.035)
-            : const Color(0xFFE9EFF8).withValues(alpha: 0.85),
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.45),
         border: Border.all(color: _border(context)),
       ),
       child: Column(
