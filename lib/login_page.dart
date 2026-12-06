@@ -62,12 +62,14 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     _verifyStart = DateTime.now();
     _verifyState = 'waiting';
     _verifyTimer?.cancel();
-    _verifyTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+    _verifyTimer = Timer.periodic(const Duration(seconds: 2), (t) {
       if (!mounted) return t.cancel();
       if (DateTime.now().difference(_verifyStart!) >= _verifyWindow) {
         t.cancel();
         _set(() => _verifyState = 'timeout');
       } else {
+        // हर 2 सेकंड verify जाँचें: होते ही यूज़रनेम पक्का।
+        _autoCheckVerified();
         _set(() {});
       }
     });
