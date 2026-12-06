@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'login_page.dart';
 import 'settings.dart';
+import 'signup_flow.dart';
 
 /// साइन-अप के बाद: ईमेल verify की प्रतीक्षा (5 मिनट), फिर सफलता या समय-समाप्त।
 class VerifyPage extends StatefulWidget {
@@ -51,9 +52,11 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
     await FirebaseAuth.instance.currentUser?.reload();
     final u = FirebaseAuth.instance.currentUser;
     if (u != null && u.emailVerified) {
+      SignupFlow.active = true;
       _tick?.cancel();
       setState(() => _state = 'verified');
       Timer(const Duration(seconds: 2), () {
+        SignupFlow.active = false;
         if (mounted) {
           Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
             MaterialPageRoute<void>(
