@@ -97,9 +97,9 @@ class _GateState extends State<_Gate> {
       );
     }
     // ईमेल verify नहीं है, या यूज़रनेम पेंडिंग है: यूज़रनेम पेज न खोलें।
-    if (!widget.user.emailVerified) return 'pending';
-    // verify होते ही रूट न बदले: VerifyPage सफलता (हरा टिक) दिखाकर खुद लॉगिन पर ले जाएगा।
+    // साइन-अप का सफलता चरण चल रहा हो तो रूट न बदले (VerifyPage खुद लॉगिन पर ले जाएगा)।
     if (SignupFlow.active) return 'pending';
+    if (!widget.user.emailVerified) return 'pending';
     return (name == null || name.isEmpty) ? null : name;
   }
 
