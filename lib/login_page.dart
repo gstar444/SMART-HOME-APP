@@ -37,9 +37,10 @@ class Lx {
 final RegExp _usernameRe = RegExp(r'^[a-z0-9_]{3,20}$');
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.settings});
+  const LoginPage({super.key, required this.settings, this.initialTab = 0});
 
   final SettingsController settings;
+  final int initialTab;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -53,7 +54,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   final _password2 = TextEditingController();
   final _loginId = TextEditingController();
 
-  int _tab = 0; // 0 = लॉगिन, 1 = अकाउंट बनाएँ
+  late int _tab = widget.initialTab; // 0 = लॉगिन, 1 = अकाउंट बनाएँ
   bool _busy = false;
   bool _obscure = true;
   bool _awaitingVerify = false;

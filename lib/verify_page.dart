@@ -163,7 +163,7 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
     if (mounted) {
       Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
         MaterialPageRoute<void>(
-          builder: (_) => LoginPage(settings: widget.settings),
+          builder: (_) => LoginPage(settings: widget.settings, initialTab: 1),
         ),
         (_) => false,
       );
