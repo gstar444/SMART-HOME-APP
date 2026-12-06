@@ -4,6 +4,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'verify_page.dart';
+
 import 'package:provider/provider.dart';
 
 import 'auth_gate.dart';
@@ -303,7 +306,15 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         }, SetOptions(merge: true));
         await user.sendEmailVerification();
       }
-      // साइन-आउट नहीं: verify की जाँच के लिए अकाउंट साइन-इन रहे।
+      // साइन-आउट नहीं: अकाउंट साइन-इन रहे, और सीधे VerifyPage पर जाएँ।
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+            builder: (_) => VerifyPage(user: user!, settings: widget.settings),
+          ),
+          (_) => false,
+        );
+      }
       _set(() {
         _awaitingVerify = true;
         _tab = 1;
