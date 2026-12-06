@@ -286,39 +286,47 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               _Section(tr.sectionBehaviour),
-              ListTile(
-                leading: const Icon(Icons.speed_outlined),
-                title: Text(tr.pollInterval),
-                trailing: _IntDropdown(
-                  value: s.pollSeconds,
-                  items: _pollChoices,
-                  label: tr.seconds,
-                  onChanged: (v) => change(s.copyWith(pollSeconds: v)),
+              Card(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.speed_outlined),
+                      title: Text(tr.pollInterval),
+                      trailing: _IntDropdown(
+                        value: s.pollSeconds,
+                        items: _pollChoices,
+                        label: tr.seconds,
+                        onChanged: (v) => change(s.copyWith(pollSeconds: v)),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.videocam_outlined),
+                      title: Text(tr.cameraUrlTitle),
+                      subtitle: Text(
+                        s.cameraUrl.isEmpty ? tr.cameraUrlNone : s.cameraUrl,
+                      ),
+                      onTap: () async {
+                        final text = await _askText(
+                          context,
+                          tr,
+                          tr.cameraUrlTitle,
+                          s.cameraUrl,
+                          helper: tr.cameraUrlHelp,
+                        );
+                        if (text == null || !context.mounted) return;
+                        final v = text.trim();
+                        if (isAcceptableCameraUrl(v)) {
+                          change(s.copyWith(cameraUrl: v));
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(tr.invalidUrl)),
+                          );
+                        }
+                      },
+                    ),
+                  ],
                 ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.videocam_outlined),
-                title: Text(tr.cameraUrlTitle),
-                subtitle: Text(
-                  s.cameraUrl.isEmpty ? tr.cameraUrlNone : s.cameraUrl,
-                ),
-                onTap: () async {
-                  final text = await _askText(
-                    context,
-                    tr,
-                    tr.cameraUrlTitle,
-                    s.cameraUrl,
-                    helper: tr.cameraUrlHelp,
-                  );
-                  if (text == null || !context.mounted) return;
-                  final v = text.trim();
-                  if (isAcceptableCameraUrl(v)) {
-                    change(s.copyWith(cameraUrl: v));
-                  } else {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(tr.invalidUrl)));
-                  }
-                },
               ),
               _Section(tr.sectionLanguage),
               Padding(
