@@ -377,9 +377,27 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         }
         return;
       }
-      await FirebaseAuth.instance.signInWithCredential(
+      final gcred = await FirebaseAuth.instance.signInWithCredential(
         GoogleAuthProvider.credential(idToken: account.authentication.idToken),
       );
+      // सिर्फ़ साइन-अप वाला अकाउंट (जिसका username भरा हो) लॉगिन करे।
+      final gdoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(gcred.user!.uid)
+          .get();
+      final gname = gdoc.data()?['username'] as String?;
+      if (gname == null || gname.isEmpty) {
+        await FirebaseAuth.instance.signOut();
+        if (mounted) {
+          setState(
+            () => _error = l.t(
+              'इस Gmail से साइन-अप नहीं है। पहले साइन-अप करें।',
+              'This Gmail is not signed up. Sign up first.',
+            ),
+          );
+        }
+        return;
+      }
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute<void>(
