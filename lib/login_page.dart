@@ -310,9 +310,13 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       final user = cred.user;
       if (user != null) {
         await user.updateDisplayName(name);
-        // यूज़रनेम तब तक रिज़र्व नहीं होता जब तक ईमेल verify न हो।
+        // यूज़रनेम सीधे रिज़र्व: बाकी किसी को नहीं मिलेगा।
+        await FirebaseFirestore.instance
+            .collection('usernames')
+            .doc(username)
+            .set({'uid': user.uid, 'email': email});
         await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'pendingUsername': username,
+          'username': username,
         }, SetOptions(merge: true));
         await user.sendEmailVerification();
       }
