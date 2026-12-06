@@ -161,11 +161,26 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
           return l.t('इंटरनेट जाँचें', 'Check your internet connection');
       }
       if (e.code == 'account-not-found') {
-        return 'इस ईमेल से अकाउंट नहीं मिला';
+        return l.t(
+          'इस ईमेल से अकाउंट नहीं मिला',
+          'No account found with this email',
+        );
       }
-      return 'Error: ${e.code}';
+      return l.t(
+        'कुछ गड़बड़ हुई (${e.code})',
+        'Something went wrong (${e.code})',
+      );
     }
-    return 'Error: $e';
+    if (e is FirebaseException) {
+      if (e.code == 'permission-denied') {
+        return l.t(
+          'डेटा सेव नहीं हुआ (अनुमति नहीं)। Firestore नियम जाँचें।',
+          'Could not save (permission denied). Check Firestore rules.',
+        );
+      }
+      return l.t('डेटा सेव नहीं हुआ (${e.code})', 'Could not save (${e.code})');
+    }
+    return l.t('कुछ गड़बड़ हुई', 'Something went wrong');
   }
 
   Future<void> _run(_L l, Future<void> Function() action) async {
