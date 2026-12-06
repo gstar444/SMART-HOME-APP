@@ -24,17 +24,19 @@ class HomeBackground {
     required this.dim,
   });
 
-  final BgPreset preset;
+  final BgPreset? preset;
   final String? photoPath;
   final double dim;
 
   static Future<HomeBackground> load() async {
     final p = await SharedPreferences.getInstance();
-    final name = p.getString(kBgPresetKey) ?? BgPreset.aurora.name;
-    final preset = BgPreset.values.firstWhere(
-      (e) => e.name == name,
-      orElse: () => BgPreset.aurora,
-    );
+    final name = p.getString(kBgPresetKey);
+    final BgPreset? preset = name == null
+        ? null
+        : BgPreset.values.firstWhere(
+            (e) => e.name == name,
+            orElse: () => BgPreset.aurora,
+          );
     final photo = p.getString(kBgPhotoKey);
     final exists = photo != null && File(photo).existsSync();
     return HomeBackground(
@@ -66,7 +68,7 @@ class _BackgroundPageState extends State<BackgroundPage> {
     HomeBackground.load().then((bg) {
       if (!mounted) return;
       setState(() {
-        _preset = bg.preset;
+        _preset = bg.preset ?? BgPreset.aurora;
         _photo = bg.photoPath;
         _dim = bg.dim;
       });

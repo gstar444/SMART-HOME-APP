@@ -1238,7 +1238,13 @@ class _BackdropState extends State<_Backdrop> {
                     ColoredBox(color: Colors.black.withValues(alpha: bg!.dim)),
                   ],
                 )
-              : PresetBg(preset: bg?.preset ?? BgPreset.aurora),
+              : bg?.preset != null
+              ? PresetBg(preset: bg!.preset!)
+              : ColoredBox(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF000000)
+                      : const Color(0xFFEDEFF3),
+                ),
         ),
         widget.child,
       ],
