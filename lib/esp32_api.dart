@@ -770,13 +770,19 @@ class Esp32Controller extends ChangeNotifier
       for (var d = 0; d <= 20; d++) ...[last + d, last - d],
       for (var i = 1; i <= 254; i++) i,
     ].where((i) => i >= 1 && i <= 254).toSet().toList();
-    final futures = <Future<String?>>[];
-    for (final i in order) {
-      final url = 'http://$prefix.$i/';
-      futures.add(_isBoard(url).then((ok) => ok ? url : null));
+    // एक साथ सीमित पते (20 batch) ताकि connection न रुकें; मिलते ही लौटें।
+    const batch = 20;
+    for (var start = 0; start < order.length; start += batch) {
+      final chunk = order.skip(start).take(batch);
+      final futures = <Future<String?>>[
+        for (final i in chunk)
+          _isBoard('http://$prefix.$i/')
+              .then((ok) => ok ? 'http://$prefix.$i/' : null),
+      ];
+      final found = await _firstNonNull(futures);
+      if (found != null) return found;
     }
-    // पहला सही जवाब मिलते ही लौट आएँ, बाकी का इंतज़ार न करें।
-    return _firstNonNull(futures);
+    return null;
   }
 
   Future<bool> _reachable(String url) async {
