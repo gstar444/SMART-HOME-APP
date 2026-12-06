@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'account_panel.dart';
+import 'profile_edit_dialog.dart';
 
 import 'login_page.dart';
 
@@ -78,7 +78,7 @@ class SettingsPage extends StatelessWidget {
                           '${username.isEmpty ? '' : '@$username · '}${u.email ?? ''}',
                         ),
                         trailing: const Icon(Icons.edit_outlined),
-                        onTap: () => startUsernameChange(context, u),
+                        onTap: () => openProfileEdit(context, u, tr.hi),
                       ),
                     );
                   },
