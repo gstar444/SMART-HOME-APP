@@ -50,6 +50,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   final _email = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  final _password2 = TextEditingController();
   final _loginId = TextEditingController();
 
   int _tab = 0; // 0 = लॉगिन, 1 = अकाउंट बनाएँ
@@ -265,6 +266,15 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     final name = _name.text.trim();
     final email = _email.text.trim();
     final username = _username.text.trim().toLowerCase();
+    if (_password.text != _password2.text) {
+      _set(
+        () => _error = l.t(
+          'दोनों पासवर्ड एक जैसे डालें',
+          'Both passwords must match',
+        ),
+      );
+      return;
+    }
     if (name.isEmpty || !email.contains('@') || _password.text.length < 6) {
       _set(
         () => _error = l.t(
@@ -489,6 +499,14 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     }
   }
 
+  // दोनों पासवर्ड मेल खाएँ तो हरा, न खाएँ तो लाल, खाली हो तो सामान्य।
+  Color? _pwColor() {
+    if (_password2.text.isEmpty) return null;
+    return _password.text == _password2.text
+        ? const Color(0xFF1B7F3B)
+        : const Color(0xFFB3261E);
+  }
+
   Widget _field({
     required String label,
     required TextEditingController controller,
@@ -498,6 +516,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     String? hint,
     Widget? suffix,
     ValueChanged<String>? onChanged,
+    Color? borderColor,
   }) {
     OutlineInputBorder border(Color c, double w) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
@@ -537,8 +556,10 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             vertical: 16,
           ),
           border: border(Colors.transparent, 0),
-          enabledBorder: border(Colors.transparent, 0),
-          focusedBorder: border(_accent, 1.6),
+          enabledBorder: borderColor == null
+              ? border(Colors.transparent, 0)
+              : border(borderColor, 1.6),
+          focusedBorder: border(borderColor ?? _accent, 1.6),
         ),
       ),
     );
@@ -740,7 +761,24 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         controller: _password,
         icon: Icons.lock_outline,
         password: true,
+        borderColor: _pwColor(),
       ),
+      _field(
+        label: l.t('पासवर्ड दोबारा डालें', 'Confirm password'),
+        controller: _password2,
+        icon: Icons.lock_outline,
+        password: true,
+        borderColor: _pwColor(),
+        onChanged: (_) => _set(() {}),
+      ),
+      if (_password2.text.isNotEmpty && _password.text != _password2.text)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            l.t('पासवर्ड मेल नहीं खाता।', 'Passwords do not match.'),
+            style: const TextStyle(color: Color(0xFFB3261E), fontSize: 12),
+          ),
+        ),
       const SizedBox(height: 6),
       _primary(l.t('अकाउंट बनाएँ', 'Create account'), () => _signup(l)),
     ];
