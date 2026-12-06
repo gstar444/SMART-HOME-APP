@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'signup_flow.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
@@ -20,6 +22,7 @@ export 'settings.dart' show esp32Url, defaultEsp32Url;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SignupFlow.active = false; // ऐप शुरू: साइन-अप चरण नहीं चल रहा
   await Firebase.initializeApp();
 
   // Start the slow Android Keystore read NOW: it runs while SharedPreferences loads below, instead of
