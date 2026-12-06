@@ -21,6 +21,9 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
   static const Duration _window = Duration(minutes: 5);
   final DateTime _start = DateTime.now();
   Timer? _tick;
+  Timer? _uiTick;
+  DateTime? _lastResend;
+  String? _resendMsg;
   String _state = 'waiting'; // waiting | verified | timeout
 
   @override
@@ -28,6 +31,9 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tick = Timer.periodic(const Duration(seconds: 2), (_) => _check());
+    _uiTick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -60,10 +66,28 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
     }
   }
 
+  int get _cooldownLeft {
+    if (_lastResend == null) return 0;
+    final left = 60 - DateTime.now().difference(_lastResend!).inSeconds;
+    return left < 0 ? 0 : left;
+  }
+
+  Future<void> _resend() async {
+    if (_cooldownLeft > 0) return;
+    try {
+      await FirebaseAuth.instance.currentUser?.sendEmailVerification();
+      _lastResend = DateTime.now();
+      setState(() => _resendMsg = 'लिंक फिर से भेजा गया है।');
+    } catch (e) {
+      setState(() => _resendMsg = 'लिंक नहीं भेजा जा सका: $e');
+    }
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    _uiTick?.cancel();
     super.dispose();
   }
 
@@ -116,36 +140,102 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
 
   Widget _waiting(Lx l) {
     final left = _window - DateTime.now().difference(_start);
-    final m = left.inSeconds.clamp(0, 9999) ~/ 60;
-    final s = left.inSeconds.clamp(0, 9999) % 60;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.mark_email_read_outlined, size: 56),
-        const SizedBox(height: 14),
-        Text(
-          l.t(
-            'verification लिंक आपके ईमेल पर भेजा गया है।',
-            'A verification link was sent to your email.',
+    final secs = left.inSeconds.clamp(0, 9999);
+    final timeStr =
+        '${(secs ~/ 60).toString().padLeft(2, '0')}:${(secs % 60).toString().padLeft(2, '0')}';
+    final cool = _cooldownLeft;
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF6750A4), width: 1.5),
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l.t(
-            'प्राइमरी (Inbox) में न मिले तो स्पैम (Spam) फ़ोल्डर देखें।',
-            'If not in Inbox, check your Spam folder.',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.mark_email_read_outlined,
+                size: 44,
+                color: Color(0xFF6750A4),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l.t(
+                  'verification लिंक आपके जीमेल पर भेजा गया है।',
+                  'A verification link was sent to your Gmail.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: Color(0xFF1C1B1F),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.t(
+                  'प्राइमरी (Inbox) में न मिले तो स्पैम (Spam) फ़ोल्डर देखें।',
+                  'If not in Inbox, check your Spam folder.',
+                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF49454F)),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l.t(
+                  'यूज़रनेम इस समय तक आपके लिए रखा गया है',
+                  'Your username is held for',
+                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF49454F)),
+              ),
+              Text(
+                '$timeStr ${l.t('मिनट बाकी', 'min left')}',
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF6750A4),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                l.t('लिंक नहीं मिला?', 'Didn\'t get the link?'),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF49454F)),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: cool == 0 ? _resend : null,
+                  child: Text(
+                    cool == 0
+                        ? l.t('लिंक फिर से भेजें', 'Resend link')
+                        : l.t(
+                            'लिंक फिर से भेजें ($cool सेकंड बाद)',
+                            'Resend link (in ${cool}s)',
+                          ),
+                  ),
+                ),
+              ),
+              if (_resendMsg != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _resendMsg!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF1B7F3B),
+                  ),
+                ),
+              ],
+            ],
           ),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12),
         ),
-        const SizedBox(height: 14),
-        Text(
-          '${l.t('यूज़रनेम इस समय तक आपके लिए रखा गया है', 'Your username is held for')}: ${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')} ${l.t('मिनट बाकी', 'min left')}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13),
-        ),
-      ],
+      ),
     );
   }
 
