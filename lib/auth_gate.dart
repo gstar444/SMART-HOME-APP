@@ -8,6 +8,7 @@ import 'login_page.dart';
 import 'secure_storage.dart';
 import 'settings.dart';
 import 'username_page.dart';
+import 'verify_page.dart';
 
 /// लॉगिन जाँचता है। लॉगिन नहीं तो LoginPage।
 /// लॉगिन है और इसी अकाउंट का यूज़रनेम नहीं तो UsernamePage, वरना होम।
@@ -119,8 +120,8 @@ class _GateState extends State<_Gate> {
           );
         }
         if (snap.data == 'pending') {
-          // verify नहीं या यूज़रनेम पेंडिंग: होम नहीं, साइन-इन पर।
-          return LoginPage(settings: widget.settings);
+          // verify नहीं या यूज़रनेम पेंडिंग: टाइमर वाला verify पेज।
+          return VerifyPage(user: widget.user, settings: widget.settings);
         }
         if (snap.data == null) {
           return UsernamePage(

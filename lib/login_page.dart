@@ -25,8 +25,8 @@ const Color _text = Color(0xFF1C1B1F);
 const Color _danger = Color(0xFFB3261E);
 const Color _ok = Color(0xFF1B7F3B);
 
-class _L {
-  const _L(this.h);
+class Lx {
+  const Lx(this.h);
   final bool h;
   String t(String hi, String en) => h ? hi : en;
 }
@@ -130,7 +130,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     if (mounted) setState(f);
   }
 
-  String _msg(Object e, _L l) {
+  String _msg(Object e, Lx l) {
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'invalid-credential':
@@ -183,7 +183,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     return l.t('कुछ गड़बड़ हुई', 'Something went wrong');
   }
 
-  Future<void> _run(_L l, Future<void> Function() action) async {
+  Future<void> _run(Lx l, Future<void> Function() action) async {
     _set(() {
       _busy = true;
       _error = null;
@@ -209,7 +209,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     return snap.data()?['email'] as String?;
   }
 
-  Future<void> _login(_L l) async {
+  Future<void> _login(Lx l) async {
     if (_loginId.text.trim().isEmpty || _password.text.isEmpty) {
       _set(
         () => _error = l.t(
@@ -258,7 +258,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _signup(_L l) async {
+  Future<void> _signup(Lx l) async {
     final name = _name.text.trim();
     final email = _email.text.trim();
     final username = _username.text.trim().toLowerCase();
@@ -325,7 +325,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _google(_L l) async {
+  Future<void> _google(Lx l) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -458,7 +458,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     }, SetOptions(merge: true));
   }
 
-  Widget? _usernameSuffix(_L l) {
+  Widget? _usernameSuffix(Lx l) {
     switch (_usernameState) {
       case 'ok':
         return const Icon(Icons.check_circle, color: Color(0xFF1B7F3B));
@@ -550,7 +550,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     ),
   );
 
-  List<Widget> _loginFields(_L l) => [
+  List<Widget> _loginFields(Lx l) => [
     _field(
       label: l.t('यूज़रनेम या ईमेल', 'Username or email'),
       controller: _loginId,
@@ -637,7 +637,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
     );
   }
 
-  List<Widget> _signupFields(_L l) {
+  List<Widget> _signupFields(Lx l) {
     if (_awaitingVerify) {
       final left = _verifyStart == null
           ? _verifyWindow
@@ -741,7 +741,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       listenable: widget.settings,
       builder: (context, _) {
         final hindi = widget.settings.value.hindi;
-        final l = _L(hindi);
+        final l = Lx(hindi);
         return Scaffold(
           backgroundColor: _bg,
           appBar: AppBar(
