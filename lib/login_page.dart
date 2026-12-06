@@ -286,9 +286,10 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         }, SetOptions(merge: true));
         await user.sendEmailVerification();
       }
-      await FirebaseAuth.instance.signOut();
+      // साइन-आउट नहीं: verify की जाँच के लिए अकाउंट साइन-इन रहे।
       _set(() {
         _awaitingVerify = true;
+        _tab = 1;
         _startVerifyTimer();
         _info = l.t(
           'ईमेल पर verification लिंक भेजा गया है। लिंक पर क्लिक करें, फिर "मैंने verify कर लिया" दबाएँ।',
