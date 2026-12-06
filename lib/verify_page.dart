@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -131,14 +132,42 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
                   l.t('समय समाप्त', 'Time is up'),
                   '${l.t('आपका अकाउंट नहीं बना।', 'Your account was not created.')}\n${l.t('ईमेल verify नहीं हुआ।', 'Your email was not verified.')}',
                   l.t('फिर से कोशिश करें', 'Try again'),
-                  () {
-                    FirebaseAuth.instance.signOut();
-                  },
+                  () => _discardAndRetry(),
                 )
               : _waiting(l),
         ),
       ),
     );
+  }
+
+  // समय समाप्त: verify न हुआ अकाउंट (Auth + डेटा) हटाएँ, फिर लॉगिन पर लौटें।
+  Future<void> _discardAndRetry() async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u != null && !u.emailVerified) {
+      try {
+        final db = FirebaseFirestore.instance;
+        final snap = await db.collection('users').doc(u.uid).get();
+        final uname = snap.data()?['username'] as String?;
+        if (uname != null && uname.isNotEmpty) {
+          final ref = db.collection('usernames').doc(uname);
+          final r = await ref.get();
+          if (r.exists && r.data()?['uid'] == u.uid) await ref.delete();
+        }
+        await db.collection('users').doc(u.uid).delete();
+        await u.delete();
+      } catch (_) {
+        // हटाना fail हो तो भी साइन-आउट करें
+      }
+    }
+    await FirebaseAuth.instance.signOut();
+    if (mounted) {
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => LoginPage(settings: widget.settings),
+        ),
+        (_) => false,
+      );
+    }
   }
 
   Widget _waiting(Lx l) {
