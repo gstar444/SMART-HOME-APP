@@ -18,6 +18,8 @@ enum BgPreset { aurora, ocean, ember, forest, grid }
 
 /// सेव की हुई होम स्क्रीन की पृष्ठभूमि। डैशबोर्ड इसे बाद में पढ़ेगा।
 class HomeBackground {
+  /// wallpaper बदलने पर बढ़ता है; होम उसे सुनकर नया बैकग्राउंड लोड करता है।
+  static final ValueNotifier<int> version = ValueNotifier<int>(0);
   const HomeBackground({
     required this.preset,
     required this.photoPath,
@@ -105,9 +107,11 @@ class _BackgroundPageState extends State<BackgroundPage> {
     setState(() => _saving = true);
     final p = await SharedPreferences.getInstance();
     await p.setString(kBgPresetKey, _preset.name);
+    HomeBackground.version.value++;
     await p.setDouble(kBgDimKey, _dim);
     if (_photo != null) {
       await p.setString(kBgPhotoKey, _photo!);
+      HomeBackground.version.value++;
     } else {
       await p.remove(kBgPhotoKey);
     }

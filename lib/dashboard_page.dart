@@ -1203,10 +1203,19 @@ class _Backdrop extends StatefulWidget {
 class _BackdropState extends State<_Backdrop> {
   HomeBackground? _bg;
 
+  void _onBgChanged() => _load();
+
   @override
   void initState() {
     super.initState();
+    HomeBackground.version.addListener(_onBgChanged);
     _load();
+  }
+
+  @override
+  void dispose() {
+    HomeBackground.version.removeListener(_onBgChanged);
+    super.dispose();
   }
 
   Future<void> _load() async {
