@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'board_discovery.dart';
+
 import 'profile_edit_dialog.dart';
 
 import 'login_page.dart';
@@ -602,6 +604,45 @@ Future<Device?> _editDevice(BuildContext context, Tr tr, Device? existing) {
                         onPressed: () async {
                           refresh(() => searching = true);
                           final esp = context.read<Esp32Controller>();
+                          // 1) UDP खोज: सारे ESP32 की सूची (तेज़)।
+                          final boards = await discoverBoards();
+                          if (boards.length > 1 && context.mounted) {
+                            refresh(() => searching = false);
+                            final picked =
+                                await showModalBottomSheet<FoundBoard>(
+                                  context: context,
+                                  builder: (ctx) => SafeArea(
+                                    child: ListView(
+                                      shrinkWrap: true,
+                                      children: [
+                                        for (final b in boards)
+                                          ListTile(
+                                            leading: const Icon(Icons.memory),
+                                            title: Text(b.id),
+                                            subtitle: Text(b.ip),
+                                            onTap: () => Navigator.pop(ctx, b),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                            if (picked != null) {
+                              refresh(() {
+                                url.text = picked.url;
+                                urlError = null;
+                              });
+                            }
+                            return;
+                          }
+                          if (boards.length == 1) {
+                            refresh(() {
+                              searching = false;
+                              url.text = boards.first.url;
+                              urlError = null;
+                            });
+                            return;
+                          }
+                          // 2) UDP पर कुछ नहीं: पुराना तरीका (IP scan) fallback।
                           String? found;
                           // फ़ोन के network पर बार-बार खोजें, पहला सही IP मिलते ही रुकें।
                           for (
