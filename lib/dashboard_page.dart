@@ -741,19 +741,17 @@ class _DashboardPageState extends State<DashboardPage> {
             s.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.5,
+              color: Colors.white,
+            ),
           ),
         ),
         if (s.devices.length > 1)
           PopupMenuButton<int>(
             tooltip: tr.switchDevice,
-            icon: Icon(
-              Icons.devices_other_outlined,
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white
-                  : const Color(0xFF1C1B1F),
-            ),
+            icon: Icon(Icons.devices_other_outlined, color: Colors.white),
             onSelected: (i) => _sc.update(s.copyWith(activeDevice: i)),
             itemBuilder: (_) => [
               for (var i = 0; i < s.devices.length; i++)
