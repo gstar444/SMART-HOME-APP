@@ -311,6 +311,7 @@ void configToJson(JsonDocument& doc, bool redact) {
     JsonObject r = rooms.add<JsonObject>();
     r["id"] = (const char*)cfg.rooms[i].id;
     r["name"] = (const char*)cfg.rooms[i].name;
+    if (cfg.rooms[i].boardId[0] != '\0') r["boardId"] = (const char*)cfg.rooms[i].boardId;
     r["rev"] = cfg.rooms[i].rev;
     if (cfg.rooms[i].deleted) r["deleted"] = true;
   }
@@ -397,6 +398,7 @@ static const char* jsonToConfig(JsonVariantConst root, Config& t, bool strict, b
       memset(&rm, 0, sizeof(rm));
       jStr(rm.id, sizeof(rm.id), o["id"], "", false);
       jStr(rm.name, sizeof(rm.name), o["name"], "");
+      jStr(rm.boardId, sizeof(rm.boardId), o["boardId"], "");
       rm.rev = (uint32_t)jInt(o["rev"], 1);
       rm.deleted = jBool(o["deleted"], false);
       if (!validId(rm.id) || !nameOk(rm.name, sizeof(rm.name)) || rm.rev == 0) ITEM_FAIL("room_invalid");

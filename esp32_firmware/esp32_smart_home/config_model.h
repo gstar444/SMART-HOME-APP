@@ -98,6 +98,7 @@ inline bool bootStateFromName(const char* s, uint8_t* out) {
 struct CfgRoom {
   char id[16];
   char name[48];
+  char boardId[16];  // इस रूम का ESP32 (board ID, जैसे sh-282160); "" = कोई नहीं
   uint32_t rev;      // conflict resolution: higher rev wins, equal rev -> greater name wins
   bool deleted;      // tombstone, so a board that missed the delete can not resurrect it
 };
