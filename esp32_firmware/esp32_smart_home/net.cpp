@@ -8,6 +8,7 @@
 #endif
 
 #include "config_store.h"
+#include "discovery.h"
 
 enum ConnState : uint8_t { CS_IDLE, CS_PENDING, CS_TRYING };
 
@@ -114,6 +115,7 @@ void netBegin() {
     startAp();
     printClaimBanner();
   }
+  discoveryBegin();   // UDP खोज: ऐप के SHDISCOVER संदेश का जवाब
 }
 
 // ------------------------------------------------------------------ app-driven Wi-Fi change
@@ -219,6 +221,7 @@ static void resetButtonTick(uint32_t now) {
 // ------------------------------------------------------------------ main loop
 void netTick(uint32_t now) {
   resetButtonTick(now);
+  discoveryTick();
   if (restartAt != 0 && (int32_t)(now - restartAt) >= 0) { delay(100); ESP.restart(); }
 
   // 1) the app asked for another network
