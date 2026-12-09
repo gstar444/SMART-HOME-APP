@@ -76,23 +76,6 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   int _room = 0;
   bool _showEnergy = true;
-  // शिमर कम से कम 1.2 सेकंड दिखे, भले डेटा पहले आ जाए (यूट्यूब जैसा)।
-  bool _minSplash = true;
-  Timer? _splashTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _splashTimer = Timer(const Duration(milliseconds: 1200), () {
-      if (mounted) setState(() => _minSplash = false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _splashTimer?.cancel();
-    super.dispose();
-  }
 
   SettingsController get _sc => widget.settings;
   AppSettings get _s => _sc.value;
@@ -1132,7 +1115,7 @@ class _DashboardPageState extends State<DashboardPage> {
               dark: dark,
               accent: accent,
               child: SafeArea(
-                child: (!_esp.loaded || _minSplash)
+                child: !_esp.loaded
                     ? _splash(tr)
                     : LayoutBuilder(
                         builder: (context, c) {
