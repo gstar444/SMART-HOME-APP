@@ -1218,7 +1218,7 @@ class _BackdropState extends State<_Backdrop> {
   @override
   void didUpdateWidget(covariant _Backdrop old) {
     super.didUpdateWidget(old);
-    _load();
+    // theme (dark/accent) बदलने पर बैकग्राउंड दोबारा न लोड हो (बफरिंग न दिखे)।
   }
 
   @override
