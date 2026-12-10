@@ -23,6 +23,38 @@ const List<int> defaultOutPins = <int>[
 const List<int> defaultInPins = <int>[34, 35, 36, 39];
 
 class Esp32Device {
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'type': type,
+    'group': group,
+    'icon': icon,
+    'room': room,
+    'on': on,
+    'watts': watts,
+    'wh': wh,
+    'pin': pin,
+    'boardId': boardId,
+    'available': available,
+    'remoteAllowed': remoteAllowed,
+  };
+
+  factory Esp32Device.fromJson(Map<String, dynamic> j) => Esp32Device(
+    id: (j['id'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
+    type: (j['type'] as String?) ?? 'switch',
+    group: (j['group'] as String?) ?? '',
+    icon: (j['icon'] as String?) ?? '',
+    room: (j['room'] as num?)?.toInt() ?? 0,
+    on: (j['on'] as bool?) ?? false,
+    watts: (j['watts'] as num?)?.toDouble() ?? 0,
+    wh: (j['wh'] as num?)?.toDouble() ?? 0,
+    pin: (j['pin'] as num?)?.toInt() ?? -1,
+    boardId: (j['boardId'] as String?) ?? '',
+    available: (j['available'] as bool?) ?? true,
+    remoteAllowed: (j['remoteAllowed'] as bool?) ?? true,
+  );
+
   const Esp32Device({
     required this.id,
     required this.name,
@@ -90,6 +122,39 @@ class Esp32Device {
 }
 
 class Esp32State {
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'fw': fw,
+    'ssid': ssid,
+    'ip': ip,
+    'rssi': rssi,
+    'uptime': uptime,
+    'temp': temp,
+    'hum': hum,
+    'dnd': dnd,
+    'camera': camera,
+    'powerW': powerW,
+    'devices': [for (final d in devices) d.toJson()],
+  };
+
+  factory Esp32State.fromJson(Map<String, dynamic> j) => Esp32State(
+    name: (j['name'] as String?) ?? '',
+    fw: (j['fw'] as String?) ?? '',
+    ssid: (j['ssid'] as String?) ?? '',
+    ip: (j['ip'] as String?) ?? '',
+    rssi: (j['rssi'] as num?)?.toInt() ?? 0,
+    uptime: (j['uptime'] as num?)?.toInt() ?? 0,
+    temp: (j['temp'] as num?)?.toDouble(),
+    hum: (j['hum'] as num?)?.toDouble(),
+    dnd: (j['dnd'] as bool?) ?? false,
+    camera: (j['camera'] as String?) ?? '',
+    powerW: (j['powerW'] as num?)?.toDouble() ?? 0,
+    devices: [
+      for (final d in (j['devices'] as List? ?? const []))
+        Esp32Device.fromJson(Map<String, dynamic>.from(d as Map)),
+    ],
+  );
+
   const Esp32State({
     required this.name,
     required this.fw,
