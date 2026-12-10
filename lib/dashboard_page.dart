@@ -16,7 +16,6 @@ import 'models.dart';
 import 'mqtt_service.dart';
 import 'settings.dart';
 import 'settings_page.dart';
-import 'shimmer_loading.dart';
 import 'strings.dart';
 import 'strings_cloud.dart';
 import 'web_page.dart';
@@ -1063,33 +1062,14 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   Widget _splash(Tr tr) {
-    return ShimmerLoading(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const ShimmerBlock(height: 30, radius: 9),
-                const SizedBox(width: 10),
-                const Expanded(child: ShimmerBlock(height: 14, radius: 6)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const ShimmerBlock(height: 120, radius: 22),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Expanded(child: ShimmerBlock(height: 62)),
-                const SizedBox(width: 8),
-                const Expanded(child: ShimmerBlock(height: 62)),
-                const SizedBox(width: 8),
-                const Expanded(child: ShimmerBlock(height: 62)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const ShimmerBlock(height: 150, radius: 22),
-          ],
+    return Center(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Image.asset(
+          'assets/images/app_logo.png',
+          width: 112,
+          height: 112,
+          cacheWidth: 336,
         ),
       ),
     );
