@@ -57,12 +57,16 @@ class RoomInfo {
     required this.name,
     required this.rev,
     this.deleted = false,
+    this.boardId = '',
   });
 
   final String id;
   final String name;
   final int rev;
   final bool deleted;
+
+  /// इस रूम का ESP32 (board ID); खाली = कोई नहीं।
+  final String boardId;
 
   static RoomInfo? tryParse(Object? v) {
     if (v is! Map) return null;
@@ -77,6 +81,7 @@ class RoomInfo {
       name: name,
       rev: rev.toInt(),
       deleted: v['deleted'] == true,
+      boardId: v['boardId'] is String ? v['boardId'] as String : '',
     );
   }
 
@@ -85,6 +90,7 @@ class RoomInfo {
     'name': name,
     'rev': rev,
     if (deleted) 'deleted': true,
+    if (boardId.isNotEmpty) 'boardId': boardId,
   };
 
   @override
