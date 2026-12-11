@@ -464,7 +464,7 @@ static void hPins() {
   String tgt = server.arg("target");
   if (tgt.length() && !targetFromName(tgt.c_str(), &t)) { sendErr(400, "bad_target"); return; }
   bool psram = server.arg("psram") == "1";
-  int pin = server.arg("pin").toInt();
+  int pin = atoi(server.arg("pin").c_str());
   bool isInput = server.arg("kind") == "in";
   int sug[64];
   size_t n = 0;
