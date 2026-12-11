@@ -152,3 +152,13 @@ inline size_t listPins(BoardTarget t, bool psram, bool output, int reserved, uin
   }
   return n;
 }
+
+// सुझाव: इस target पर relay (output) के लिए मान्य pins (GPIO 0..48, जो classify में OK हों)।
+// Firmware और ऐप दोनों इसी नियम से चलें; ऐप सुझाव इसी सूची से दिखाएगा।
+inline size_t suggestOutputPins(BoardTarget t, bool psram, int* out, size_t cap) {
+  size_t n = 0;
+  for (int p = 0; p <= 48 && n < cap; p++) {
+    if (pinUsableAsOutput(t, psram, p, false)) out[n++] = p;
+  }
+  return n;
+}
