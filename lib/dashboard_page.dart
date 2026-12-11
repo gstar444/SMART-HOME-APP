@@ -224,6 +224,44 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   // ------------------------------------------------- add / edit / remove
+  // सेव से पहले ESP32 से pin की जाँच। गलत हो तो कारण और सुझाव दिखाकर true (सेव रोकें)।
+  // ESP32 न पहुँचे तो false (सेव पहले जैसा चले)।
+  Future<bool> _pinBlocked(DeviceDraft draft) async {
+    final hi = _s.hindi;
+    final check = await _esp.checkPin(pin: draft.pin, isInput: false);
+    if (check == null || check.valid) return false;
+    final why = check.reason ?? '';
+    final owner = check.owner;
+    final sug = check.suggest.take(6).join(', ');
+    final msg = StringBuffer(
+      hi
+          ? 'GPIO ${draft.pin} इस्तेमाल नहीं हो सकता: $why'
+          : 'GPIO ${draft.pin} cannot be used: $why',
+    );
+    if (owner != null && owner.isNotEmpty) {
+      msg.write(hi ? ' (पहले से: $owner)' : ' (already used by: $owner)');
+    }
+    if (sug.isNotEmpty) {
+      msg.write(hi ? '\nइनमें से चुनें: $sug' : '\nChoose one of: $sug');
+    }
+    if (mounted) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(hi ? 'सेव नहीं हुआ' : 'Not saved'),
+          content: Text(msg.toString()),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(hi ? 'ठीक है' : 'OK'),
+            ),
+          ],
+        ),
+      );
+    }
+    return true;
+  }
+
   Future<void> _addDevice({String? icon}) async {
     final tr = Tr.of(_s);
     final st = _esp
@@ -246,6 +284,7 @@ class _DashboardPageState extends State<DashboardPage> {
       presetIcon: icon,
     );
     if (draft == null || !mounted) return;
+    if (await _pinBlocked(draft)) return;
     final error = await _esp.addDevice(
       name: draft.name,
       icon: draft.icon,
@@ -302,6 +341,7 @@ class _DashboardPageState extends State<DashboardPage> {
       editing: mine,
     );
     if (draft == null || !mounted) return;
+    if (await _pinBlocked(draft)) return;
     final error = await _esp.updateDevice(
       d.id,
       name: draft.name,
