@@ -353,6 +353,39 @@ inline const char* devicePinFault(const Config& c, int idx, BoardTarget t, bool 
   return nullptr;
 }
 
+// Pin check for the app: is this pin OK for a NEW device of this kind, and if not, why and
+// what to use instead. Same rules as devicePinFault, applied before the device exists.
+// Returns the reason (or nullptr if OK); owner_out = name of the device already on that pin.
+inline const char* pinSuggest(const Config& c, BoardTarget t, bool psram, int pin, bool isInput,
+                              int reservedPin, char* ownerOut, size_t ownerCap,
+                              int* sugOut, size_t sugCap, size_t* sugCount) {
+  if (ownerOut && ownerCap) ownerOut[0] = '\0';
+  *sugCount = 0;
+  if (pin == reservedPin || pin == c.board.resetPin) return "pin_reserved";
+  bool ok = isInput ? pinUsableAsInput(t, psram, pin, false)
+                    : pinUsableAsOutput(t, psram, pin, false);
+  // सुझाव: इसी श्रेणी के मान्य pins, जो reserved न हों और किसी device पर न हों।
+  int cand[64];
+  size_t nc = suggestOutputPins(t, psram, cand, 64);
+  size_t k = 0;
+  for (size_t i = 0; i < nc && k < sugCap; i++) {
+    int p = cand[i];
+    if (p == reservedPin || p == c.board.resetPin) continue;
+    bool used = false;
+    for (int j = 0; j < c.nDevices; j++) if (c.devices[j].pin == p) used = true;
+    if (!used) sugOut[k++] = p;
+  }
+  *sugCount = k;
+  for (int j = 0; j < c.nDevices; j++) {
+    if (c.devices[j].pin == pin) {
+      if (ownerOut && ownerCap) { strncpy(ownerOut, c.devices[j].name, ownerCap - 1); ownerOut[ownerCap - 1] = '\0'; }
+      return "pin_duplicate";
+    }
+  }
+  if (!ok) return pinClassName(classifyPin(t, psram, pin));
+  return nullptr;
+}
+
 // ------------------------------------------------------------------ actions / rules
 // Would applying this action UNLOCK a lock? Configuration may never do that.
 inline bool actionUnlocks(const Config& c, const CfgAction& a) {
