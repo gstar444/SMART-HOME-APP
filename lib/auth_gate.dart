@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dashboard_page.dart';
 import 'home_controller.dart';
@@ -66,7 +67,7 @@ class _GateState extends State<_Gate> {
   @override
   void initState() {
     super.initState();
-    _usernameFuture = _load();
+    _usernameFuture = _claimCache().then((_) => _load());
   }
 
   @override
@@ -101,6 +102,15 @@ class _GateState extends State<_Gate> {
     if (SignupFlow.active) return 'pending';
     if (!widget.user.emailVerified) return 'pending';
     return (name == null || name.isEmpty) ? null : name;
+  }
+
+  // अलग अकाउंट लॉगिन हो तो पिछले अकाउंट का डेटा हटे।
+  Future<void> _claimCache() async {
+    final p = await SharedPreferences.getInstance();
+    if (p.getString('cache_owner') != widget.user.uid) {
+      await widget.home.resetForAccount();
+      await p.setString('cache_owner', widget.user.uid);
+    }
   }
 
   void _reload() => setState(() => _usernameFuture = _load());

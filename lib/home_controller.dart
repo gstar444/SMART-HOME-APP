@@ -333,6 +333,13 @@ class HomeController extends ChangeNotifier {
   }
 
   /// Removes everything remembered about a board (used when the board is removed from the app).
+  /// नया अकाउंट: पिछले अकाउंट का कैश (मेमोरी और फ़ोन) साफ़।
+  Future<void> resetForAccount() async {
+    _restored.clear();
+    await cache?.clear();
+    _rebuild();
+  }
+
   Future<void> forgetCached(String boardId) async {
     if (_restored.remove(boardId) == null) return;
     _lastSignature = '';
