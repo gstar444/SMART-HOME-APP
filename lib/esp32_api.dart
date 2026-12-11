@@ -70,13 +70,15 @@ class BoardHttp {
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Map<String, String>? query,
     bool auth = true,
   }) async {
     if (auth && (token == null || token!.isEmpty)) {
       throw ApiException(ApiErrorKind.auth, 'no_token');
     }
     try {
-      final uri = Uri.parse(baseUrl).replace(path: '/api/v2/$path');
+      final uri = Uri.parse(baseUrl)
+          .replace(path: '/api/v2/$path', queryParameters: query);
       final req = await _http
           .openUrl(method, uri)
           .timeout(const Duration(seconds: 3));
@@ -826,10 +828,42 @@ class Esp32Controller extends ChangeNotifier
     String method,
     String path, {
     Map<String, dynamic>? body,
+    Map<String, String>? query,
   }) async {
     final url = await _resolveUrl();
     final http = BoardHttp(baseUrl: url, token: _token, client: _client);
-    return http.call(method, path, body: body);
+    return http.call(method, path, body: body, query: query);
+  }
+
+  /// ESP32 से pin की जाँच (/api/v2/pins)। ESP32 न पहुँचे तो null, ताकि सेव न रुके।
+  Future<PinCheck?> checkPin({
+    required int pin,
+    required bool isInput,
+    String target = 'esp32',
+    bool psram = false,
+  }) async {
+    try {
+      final json = await _call(
+        'GET',
+        'pins',
+        query: {
+          'target': target,
+          'psram': psram ? '1' : '0',
+          'pin': '$pin',
+          'kind': isInput ? 'in' : 'out',
+        },
+      );
+      final valid = json['valid'] == true;
+      final reason = json['reason'] as String?;
+      final owner = json['owner'] as String?;
+      final sug = [
+        for (final v in (json['suggest'] as List? ?? const []))
+          (v as num).toInt(),
+      ];
+      return PinCheck(valid: valid, reason: reason, owner: owner, suggest: sug);
+    } catch (_) {
+      return null;
+    }
   }
 
   String _friendly(Object e) =>
@@ -848,4 +882,18 @@ String describeApiException(Tr tr, ApiException e) {
     ApiErrorKind.firmware => tr.errFirmware,
     ApiErrorKind.network => tr.errNetwork,
   };
+}
+
+/// ESP32 का pin फ़ैसला: मान्य है या नहीं, कारण, किस device के पास है, और सुझाव।
+class PinCheck {
+  const PinCheck({
+    required this.valid,
+    this.reason,
+    this.owner,
+    this.suggest = const [],
+  });
+  final bool valid;
+  final String? reason;
+  final String? owner;
+  final List<int> suggest;
 }
