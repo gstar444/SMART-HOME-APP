@@ -14,7 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FW = ROOT / "esp32_firmware/esp32_smart_home"
 LIB = ROOT / "lib"
 read = lambda p: p.read_text(encoding="utf-8")
-cloud, snap, api, core = read(FW / "cloud.cpp"), read(FW / "snapshot.cpp"), read(FW / "api.cpp"), read(FW / "core_logic.h")
+cloud, api, core = read(FW / "cloud.cpp"), read(FW / "api.cpp"), read(FW / "core_logic.h")
+snap = read(FW / "snapshot.cpp") + "\n" + read(FW / "config_store.cpp")  # रूम JSON config_store में लिखी जाती है
 models, home, esp = read(LIB / "mqtt_models.dart"), read(LIB / "home_controller.dart"), read(LIB / "esp32_api.dart")
 svc = read(LIB / "mqtt_service.dart")
 problems = []
