@@ -478,6 +478,13 @@ class HomeController extends ChangeNotifier {
 
   // --------------------------------------------------------------- device list
   // Adding, rewiring (GPIO pin) and removing devices is local-only on purpose.
+  /// सेव से पहले pin की जाँच। ESP32 न पहुँचे, या local board यह सुविधा न दे, तो null (सेव न रुके)।
+  Future<PinCheck?> checkPin({required int pin, required bool isInput}) async {
+    final l = local;
+    if (l is! Esp32Controller || !l.online) return null;
+    return l.checkPin(pin: pin, isInput: isInput);
+  }
+
   Future<String?> addDevice({
     required String name,
     required String icon,
