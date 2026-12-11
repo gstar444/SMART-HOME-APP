@@ -15,6 +15,7 @@ import 'background_page.dart';
 import 'cloud_settings_page.dart';
 import 'esp32_api.dart';
 import 'secure_storage.dart';
+import 'home_controller.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'strings_cloud.dart';
@@ -377,6 +378,8 @@ class SettingsPage extends StatelessWidget {
                 ),
                 onTap: () async {
                   final nav = Navigator.of(context, rootNavigator: true);
+                  // पिछले अकाउंट का कैश (devices, rooms) साफ़, ताकि अगला अकाउंट खाली शुरू करे।
+                  await context.read<HomeController>().cache?.clear();
                   await FirebaseAuth.instance.signOut();
                   nav.pushAndRemoveUntil(
                     MaterialPageRoute<void>(
