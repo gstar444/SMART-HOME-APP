@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:multicast_dns/multicast_dns.dart';
 
 import 'dart:async';
@@ -276,6 +278,25 @@ class Esp32Controller extends ChangeNotifier
   Tr get _tr => Tr.of(_settings.value);
 
   // ------------------------------------------------------------ token
+
+  /// ESP32 का टोकन बदलें: नया टोकन ऐप में पहले सेव, फिर board पर। fail हो तो पुराना वापस।
+  Future<String?> rotateToken() async {
+    final old = _token;
+    final key = _settings.value.device.tokenKey;
+    final rnd = Random.secure();
+    final bytes = List<int>.generate(32, (_) => rnd.nextInt(256));
+    final fresh = base64Url.encode(bytes).replaceAll('=', '');
+    await _store.setBoardToken(key, fresh);
+    _token = fresh;
+    try {
+      await _call('POST', 'auth/rotate', body: {'token': fresh});
+      return null;
+    } catch (e) {
+      if (old != null) await _store.setBoardToken(key, old);
+      _token = old;
+      return _friendly(e);
+    }
+  }
 
   Future<void> _loadToken() async {
     _token = await _store.boardToken(_settings.value.device.tokenKey);
