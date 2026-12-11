@@ -158,8 +158,10 @@ class SecureStore {
 
   final KeyValueStore _kv;
 
-  static const String _cloudKey = 'cloud_v1';
-  static String _tokenKey(String boardKey) => 'board_token.$boardKey';
+  /// लॉगिन किए अकाउंट का uid: हर अकाउंट का अपना token और cloud config।
+  String owner = 'local';
+  String get _cloudKey => 'cloud_v1.$owner';
+  String _tokenKey(String boardKey) => 'board_token.$owner.$boardKey';
 
   Future<CloudConfig?> loadCloud() async {
     final raw = await _kv.read(_cloudKey);
