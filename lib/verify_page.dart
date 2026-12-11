@@ -110,7 +110,7 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
                     'Your account has been created successfully',
                   ),
                   l.t(
-                    'आपका ईमेल verify हो गया है। अब लॉगिन करें।',
+                    'कृपया आप जो आईडी पासवर्ड बनाए हैं उससे लॉगिन करें।',
                     'Please sign in with the username and password you created.',
                   ),
                   l.t('लॉगिन पेज पर जाएँ', 'Go to sign-in'),

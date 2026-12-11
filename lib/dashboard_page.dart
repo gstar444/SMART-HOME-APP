@@ -267,7 +267,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final picked = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('सेक्शन चुनें'),
+        title: Text(_s.hindi ? 'सेक्शन चुनें' : 'Choose section'),
         children: [
           for (final g in sections)
             SimpleDialogOption(
@@ -361,7 +361,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             ListTile(
               leading: const Icon(Icons.view_list_outlined),
-              title: const Text('सेक्शन बदलें'),
+              title: Text(_s.hindi ? 'सेक्शन बदलें' : 'Change section'),
               onTap: () {
                 Navigator.pop(ctx);
                 _changeSection(d);
