@@ -311,7 +311,7 @@ void configToJson(JsonDocument& doc, bool redact) {
     JsonObject r = rooms.add<JsonObject>();
     r["id"] = (const char*)cfg.rooms[i].id;
     r["name"] = (const char*)cfg.rooms[i].name;
-    if (cfg.rooms[i].boardId[0] != '\0') r["boardId"] = (const char*)cfg.rooms[i].boardId;
+    r["boardId"] = (const char*)cfg.rooms[i].boardId;
     r["rev"] = cfg.rooms[i].rev;
     if (cfg.rooms[i].deleted) r["deleted"] = true;
   }
