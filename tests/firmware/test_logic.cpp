@@ -428,10 +428,30 @@ static void test_migration() {
   CHECK(migrateLegacyDevices(many.c_str(), 1, cap, T, false, 4, &r4)); CHECK(cap.nDevices == MAX_DEVICES);
 }
 
+// pinSuggest: ऐप के सुझाव और ESP32 का फ़ैसला एक ही नियम से।
+static void test_pin_suggest() {
+  Config c; configDefaults(c);
+  int sug[64];
+  size_t n = 0;
+  char owner[48];
+  // GPIO 6 (flash) relay के लिए नहीं: कारण flash, और सुझाव में flash pin नहीं
+  CHECK(pinSuggest(c, TARGET_ESP32, false, 6, false, -1, owner, sizeof(owner), sug, 64, &n) != nullptr);
+  CHECK(n > 0);
+  for (size_t i = 0; i < n; i++) CHECK(classifyPin(TARGET_ESP32, false, sug[i]) == PIN_OK);
+  // GPIO 34 (input-only) relay के लिए मना, switch (input) के लिए ठीक
+  CHECK(pinSuggest(c, TARGET_ESP32, false, 34, false, -1, owner, sizeof(owner), sug, 64, &n) != nullptr);
+  CHECK(pinSuggest(c, TARGET_ESP32, false, 34, true, -1, owner, sizeof(owner), sug, 64, &n) == nullptr);
+  // सही pin (26) relay के लिए ठीक
+  CHECK(pinSuggest(c, TARGET_ESP32, false, 26, false, -1, owner, sizeof(owner), sug, 64, &n) == nullptr);
+  // reserved pin मना
+  CHECK(pinSuggest(c, TARGET_ESP32, false, 26, false, 26, owner, sizeof(owner), sug, 64, &n) != nullptr);
+}
+
 int main(int argc, char** argv) {
   test_sha256();
   if (argc > 1) test_vectors(argv[1]);
   test_boards();
+  test_pin_suggest();
   test_core();
   test_config();
   test_migration();
