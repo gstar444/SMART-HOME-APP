@@ -556,8 +556,10 @@ class HomeController extends ChangeNotifier {
     return 'r${seconds.toRadixString(36)}$salt';
   }
 
-  Future<String?> addRoom(String name) => _broadcastRoom(
-    RoomOp.upsert(RoomInfo(id: _newRoomId(), name: name.trim(), rev: 1)),
+  Future<String?> addRoom(String name, {String boardId = ''}) => _broadcastRoom(
+    RoomOp.upsert(
+      RoomInfo(id: _newRoomId(), name: name.trim(), rev: 1, boardId: boardId),
+    ),
   );
 
   Future<String?> renameRoom(int index, String name) {

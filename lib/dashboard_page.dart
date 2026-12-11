@@ -411,6 +411,46 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  // रूम के लिए ESP32 चुनें (खाली = कोई नहीं)। रद्द करने पर null।
+  Future<String?> _pickBoardForRoom() async {
+    final hi = _s.hindi;
+    final boards = _esp.boards;
+    String? picked = boards.isEmpty ? '' : boards.first.id;
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(hi ? 'इस रूम का ESP32' : 'ESP32 for this room'),
+          content: boards.isEmpty
+              ? Text(
+                  hi
+                      ? 'कोई ESP32 नहीं मिला। पहले Boards में जोड़ें।'
+                      : 'No ESP32 found. Add one in Boards first.',
+                )
+              : DropdownButton<String>(
+                  value: picked,
+                  isExpanded: true,
+                  items: [
+                    for (final b in boards)
+                      DropdownMenuItem(value: b.id, child: Text(b.id)),
+                  ],
+                  onChanged: (v) => setD(() => picked = v),
+                ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(hi ? 'रद्द करें' : 'Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, picked ?? ''),
+              child: Text(hi ? 'बनाएँ' : 'Create'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _addRoom() async {
     final tr = Tr.of(_s);
     final name = await _askName(
@@ -418,7 +458,9 @@ class _DashboardPageState extends State<DashboardPage> {
       'Room ${_esp.roomNames.length + 1}',
     );
     if (name == null || name.trim().isEmpty) return;
-    final error = await _esp.addRoom(name);
+    final boardId = await _pickBoardForRoom();
+    if (boardId == null) return;
+    final error = await _esp.addRoom(name, boardId: boardId);
     if (error != null) {
       _snack(error);
       return;
