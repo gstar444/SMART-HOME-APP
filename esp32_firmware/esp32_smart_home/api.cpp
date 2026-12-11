@@ -457,6 +457,28 @@ static void hTokenRotate() {
 }
 
 // ------------------------------------------------------------------ Wi-Fi
+// GET /api/v2/pins?target=esp32&psram=0&pin=6&kind=out : pin मान्य है या नहीं, कारण, owner और सुझाव।
+static void hPins() {
+  AUTH();
+  BoardTarget t = TARGET_ESP32;
+  String tgt = server.arg("target");
+  if (tgt.length() && !targetFromName(tgt.c_str(), &t)) { sendErr(400, "bad_target"); return; }
+  bool psram = server.arg("psram") == "1";
+  int pin = server.arg("pin").toInt();
+  bool isInput = server.arg("kind") == "in";
+  int sug[64];
+  size_t n = 0;
+  char owner[48];
+  const char* fault = pinSuggest(cfg, t, psram, pin, isInput, -1, owner, sizeof(owner), sug, 64, &n);
+  JsonDocument d;
+  d["ok"] = true;
+  d["valid"] = (fault == nullptr);
+  if (fault) d["reason"] = fault;
+  if (owner[0]) d["owner"] = owner;
+  JsonArray arr = d["suggest"].to<JsonArray>();
+  for (size_t i = 0; i < n; i++) arr.add(sug[i]);
+  sendJson(200, d);
+}
 static void hWifiStatus() {
   AUTH();
   JsonDocument d;
@@ -519,6 +541,7 @@ void apiBegin() {
   server.on("/api/v2/state", HTTP_GET, hState);
   server.on("/api/v2/config", HTTP_GET, hConfigGet);
   server.on("/api/v2/wifi/status", HTTP_GET, hWifiStatus);
+  server.on("/api/v2/pins", HTTP_GET, hPins);
   server.on("/api/v2/wifi/scan", HTTP_GET, hWifiScanResult);
 
   server.on("/api/v2/set", HTTP_POST, hSet);
