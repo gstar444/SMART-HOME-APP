@@ -228,7 +228,9 @@ class _DashboardPageState extends State<DashboardPage> {
   // ESP32 न पहुँचे तो false (सेव पहले जैसा चले)।
   Future<bool> _pinBlocked(DeviceDraft draft) async {
     final hi = _s.hindi;
-    final check = await _esp.checkPin(pin: draft.pin, isInput: false);
+    // PIR sensor input pin पर लगता है; बाकी (relay/fan/light) output पर।
+    final isInput = typeForIcon(draft.icon) == 'pir';
+    final check = await _esp.checkPin(pin: draft.pin, isInput: isInput);
     if (check == null || check.valid) return false;
     final why = check.reason ?? '';
     final owner = check.owner;
