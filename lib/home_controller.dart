@@ -121,6 +121,10 @@ class HomeController extends ChangeNotifier {
       : [for (final r in _rooms) r.name];
   List<String> get roomIds => [for (final r in _rooms) r.id];
 
+  /// रूम index का ESP32 (board ID); खाली = कोई नहीं या रूम नहीं।
+  String roomBoardId(int index) =>
+      (index >= 0 && index < _rooms.length) ? _rooms[index].boardId : '';
+
   String get localBoardId => local.boardId;
   bool get localOnline => local.online;
 

@@ -451,6 +451,18 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  // रूम चुनने पर: उस रूम का ESP32 सक्रिय (उसका पहला device)। board खाली हो तो कुछ न बदले।
+  void _selectRoom(int i) {
+    setState(() => _room = i);
+    final bid = _esp.roomBoardId(i);
+    if (bid.isEmpty) return;
+    final devs = _s.devices;
+    final idx = devs.indexWhere((d) => d.boardId == bid);
+    if (idx >= 0 && idx != _s.activeDevice) {
+      _sc.update(_s.copyWith(activeDevice: idx));
+    }
+  }
+
   Future<void> _addRoom() async {
     final tr = Tr.of(_s);
     final name = await _askName(
@@ -946,7 +958,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       label: rooms[i],
                       selected: i == room,
                       accent: accent,
-                      onTap: () => setState(() => _room = i),
+                      onTap: () => _selectRoom(i),
                       onLongPress: () => _roomMenu(i),
                     ),
                   ),
