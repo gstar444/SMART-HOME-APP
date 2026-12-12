@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'signup_flow.dart';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +29,9 @@ Future<void> main() async {
   // Start the slow Android Keystore read NOW: it runs while SharedPreferences loads below, instead of
   // after it (the first secure-storage access can take a few hundred milliseconds on a cold start).
   final store = SecureStore();
+  // ऐप खुलते ही पिछले लॉगिन का uid: token और cloud config सही key से पढ़े जाएँ।
+  final savedUid = FirebaseAuth.instance.currentUser?.uid;
+  if (savedUid != null) store.owner = savedUid;
   final cloudSettings = store.loadCloud();
 
   // Settings are read once before the first frame, so the board address is known immediately.
