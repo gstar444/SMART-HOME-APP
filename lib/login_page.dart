@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'verify_page.dart';
 
@@ -53,8 +54,6 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   final _password = TextEditingController();
   final _password2 = TextEditingController();
   final _loginId = TextEditingController();
-  int _failCount = 0;
-  DateTime? _lockedUntil;
 
   late int _tab = widget.initialTab; // 0 = लॉगिन, 1 = अकाउंट बनाएँ
   bool _busy = false;
@@ -237,9 +236,12 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       if (email == null) {
         throw FirebaseAuthException(code: 'user-not-found');
       }
-      final lockedUntil = _lockedUntil;
-      if (lockedUntil != null && DateTime.now().isBefore(lockedUntil)) {
-        final left = lockedUntil.difference(DateTime.now()).inSeconds + 1;
+      final loginKey = 'lock_${_loginId.text.trim().toLowerCase()}';
+      final prefs = await SharedPreferences.getInstance();
+      final lockedMs = prefs.getInt(loginKey) ?? 0;
+      if (lockedMs > DateTime.now().millisecondsSinceEpoch) {
+        final left =
+            (lockedMs - DateTime.now().millisecondsSinceEpoch) ~/ 1000 + 1;
         throw StateError('locked:$left');
       }
       final UserCredential cred;
@@ -250,16 +252,27 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         );
       } on FirebaseAuthException catch (e) {
         if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
-          _failCount++;
-          if (_failCount >= 5) {
-            _lockedUntil = DateTime.now().add(const Duration(seconds: 30));
-            _failCount = 0;
+          final p2 = await SharedPreferences.getInstance();
+          final key = 'lock_${_loginId.text.trim().toLowerCase()}';
+          final cnt = (p2.getInt('$key.cnt') ?? 0) + 1;
+          if (cnt >= 5) {
+            await p2.setInt(
+              key,
+              DateTime.now()
+                  .add(const Duration(seconds: 30))
+                  .millisecondsSinceEpoch,
+            );
+            await p2.setInt('$key.cnt', 0);
+          } else {
+            await p2.setInt('$key.cnt', cnt);
           }
         }
         rethrow;
       }
-      _failCount = 0;
-      _lockedUntil = null;
+      final okPrefs = await SharedPreferences.getInstance();
+      final okKey = 'lock_${_loginId.text.trim().toLowerCase()}';
+      await okPrefs.remove(okKey);
+      await okPrefs.remove('$okKey.cnt');
       final user = cred.user;
       // verify नहीं: लिंक फिर भेजें, साइन-आउट करें, और साफ़ संदेश दें (भाषा सेटिंग से)।
       if (user != null && !user.emailVerified) {
@@ -348,9 +361,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             .collection('usernames')
             .doc(username)
             .set({'uid': user.uid, 'email': email});
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-          'username': username,
-        }, SetOptions(merge: true));
+        // users दस्तावेज़ verify के बाद (VerifyPage) लिखा जाता है।
         await user.sendEmailVerification();
       }
       // साइन-आउट नहीं: अकाउंट साइन-इन रहे, और सीधे VerifyPage पर जाएँ।
