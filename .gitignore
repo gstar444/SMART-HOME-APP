@@ -48,3 +48,4 @@ app.*.map.json
 .widget_preview/
 *.jks
 keystore_b64.txt
+gs_b64.txt
