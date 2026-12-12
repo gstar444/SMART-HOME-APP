@@ -261,18 +261,23 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       _failCount = 0;
       _lockedUntil = null;
       final user = cred.user;
+      // verify नहीं: लिंक फिर भेजें, साइन-आउट करें, और साफ़ संदेश दें (भाषा सेटिंग से)।
       if (user != null && !user.emailVerified) {
-        await user.sendEmailVerification();
+        try {
+          await user.sendEmailVerification();
+        } catch (_) {
+          // लिंक भेजना fail हो तो भी साइन-आउट ज़रूरी है
+        }
         await FirebaseAuth.instance.signOut();
         _set(() {
           _awaitingVerify = true;
           _info = l.t(
-            'ईमेल verify नहीं है। लिंक फिर से भेजा गया है।',
-            'Email not verified. We sent the link again.',
+            'ईमेल verify नहीं है। पहले लिंक से verify करें (लिंक फिर भेजा गया है)।',
+            'Email not verified. Verify with the link first (we sent it again).',
           );
         });
+        return;
       }
-      if (user != null && user.emailVerified) {}
       if (user != null && user.emailVerified && mounted) {
         Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute<void>(
