@@ -53,6 +53,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   final _password = TextEditingController();
   final _password2 = TextEditingController();
   final _loginId = TextEditingController();
+  int _failCount = 0;
+  DateTime? _lockedUntil;
 
   late int _tab = widget.initialTab; // 0 = लॉगिन, 1 = अकाउंट बनाएँ
   bool _busy = false;
@@ -135,6 +137,13 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   }
 
   String _msg(Object e, Lx l) {
+    if (e is StateError && e.message.startsWith('locked:')) {
+      final secs = e.message.split(':').last;
+      return l.t(
+        'बहुत गलत कोशिशें। $secs सेकंड बाद फिर कोशिश करें।',
+        'Too many wrong tries. Try again in $secs seconds.',
+      );
+    }
     if (e is FirebaseAuthException) {
       switch (e.code) {
         case 'invalid-credential':
@@ -228,10 +237,29 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       if (email == null) {
         throw FirebaseAuthException(code: 'user-not-found');
       }
-      final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: _password.text,
-      );
+      final lockedUntil = _lockedUntil;
+      if (lockedUntil != null && DateTime.now().isBefore(lockedUntil)) {
+        final left = lockedUntil.difference(DateTime.now()).inSeconds + 1;
+        throw StateError('locked:$left');
+      }
+      final UserCredential cred;
+      try {
+        cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: _password.text,
+        );
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+          _failCount++;
+          if (_failCount >= 5) {
+            _lockedUntil = DateTime.now().add(const Duration(seconds: 30));
+            _failCount = 0;
+          }
+        }
+        rethrow;
+      }
+      _failCount = 0;
+      _lockedUntil = null;
       final user = cred.user;
       if (user != null && !user.emailVerified) {
         await user.sendEmailVerification();
@@ -273,7 +301,9 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       );
       return;
     }
-    if (name.isEmpty || !email.contains('@') || _password.text.length < 6) {
+    final pw = _password.text;
+    final pwOk = pw.length >= 8 && RegExp(r'[0-9]').hasMatch(pw);
+    if (name.isEmpty || !email.contains('@') || !pwOk) {
       _set(
         () => _error = l.t(
           'नाम, ईमेल और 6+ अक्षर का पासवर्ड डालें',
