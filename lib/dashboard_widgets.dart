@@ -39,12 +39,12 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: dark
             ? Colors.white.withValues(alpha: 0.06)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.45),
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.36),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: _border(context)),
         boxShadow: [
           if (dark && glow != null)
-            BoxShadow(color: glow!.withValues(alpha: 0.28), blurRadius: 26),
+            BoxShadow(color: glow!.withValues(alpha: 0.22), blurRadius: 14),
           if (!dark)
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -250,7 +250,7 @@ class VoiceButton extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: accent.withValues(alpha: listening ? 0.7 : 0.3),
-                    blurRadius: listening ? 28 : 16,
+                    blurRadius: listening ? 20 : 12,
                   ),
                 ],
               ),
@@ -704,7 +704,7 @@ class GroupBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         color: dark
             ? Colors.white.withValues(alpha: 0.035)
-            : const Color(0xFFFFFFFF).withValues(alpha: 0.45),
+            : const Color(0xFFFFFFFF).withValues(alpha: 0.36),
         border: Border.all(color: _border(context)),
       ),
       child: Column(
