@@ -108,6 +108,7 @@ class _GateState extends State<_Gate> {
   Future<void> _claimCache() async {
     // इस अकाउंट के लिए अपना token और cloud config (uid से अलग keys)।
     widget.store.owner = widget.user.uid;
+    await widget.home.reloadAccountConfig(widget.store);
     final p = await SharedPreferences.getInstance();
     if (p.getString('cache_owner') != widget.user.uid) {
       await widget.home.resetForAccount();

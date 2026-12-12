@@ -9,6 +9,7 @@ import 'models.dart';
 import 'mqtt_models.dart';
 import 'mqtt_service.dart';
 import 'settings.dart';
+import 'secure_storage.dart';
 import 'snapshot_cache.dart';
 import 'strings.dart';
 import 'strings_cloud.dart';
@@ -337,6 +338,13 @@ class HomeController extends ChangeNotifier {
   }
 
   /// Removes everything remembered about a board (used when the board is removed from the app).
+  /// लॉगिन पर: इस अकाउंट का token और MQTT config फिर से पढ़ें (restart की ज़रूरत नहीं)।
+  Future<void> reloadAccountConfig(SecureStore store) async {
+    await local.reloadToken();
+    final c = await store.loadCloud();
+    if (c != null) await mqtt.configure(c);
+  }
+
   /// नया अकाउंट: पिछले अकाउंट का कैश (मेमोरी और फ़ोन) साफ़।
   Future<void> resetForAccount() async {
     _restored.clear();
