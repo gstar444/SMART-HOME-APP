@@ -970,6 +970,48 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  // रूम में कोई device न हो और उसका ESP32 ऐप से जुड़ा न हो: तभी संकेत।
+  bool _roomNeedsBoard(Esp32State st, int room) {
+    final bid = _esp.roomBoardId(room);
+    if (bid.isEmpty) return false;
+    final hasDevice = st.devices.any(
+      (d) => _roomOfDevice(d, _esp.roomNames) == room,
+    );
+    if (hasDevice) return false;
+    final connected = _esp.boards.any((b) => b.id == bid && b.available);
+    return !connected;
+  }
+
+  Widget _addBoardHint(Tr tr, Color accent, int room) {
+    final hi = _s.hindi;
+    final bid = _esp.roomBoardId(room);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accent.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            hi ? 'इस रूम का ESP32 जोड़ें' : 'Add this room\'s ESP32',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            hi
+                ? 'Board ID: $bid (अभी ऐप से जुड़ा नहीं)'
+                : 'Board ID: $bid (not connected to the app yet)',
+            style: const TextStyle(fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _roomBar(Tr tr, Color accent, int room) {
     final rooms = _esp.roomNames;
     final muted = Theme.of(context).colorScheme.onSurface
@@ -1238,6 +1280,10 @@ class _DashboardPageState extends State<DashboardPage> {
                                       ],
                                       _roomBar(tr, accent, room),
                                       const SizedBox(height: 10),
+                                      if (_roomNeedsBoard(st, room)) ...[
+                                        _addBoardHint(tr, accent, room),
+                                        const SizedBox(height: 14),
+                                      ],
                                       if (_showEnergy) ...[
                                         _energy(tr, st, room, accent),
                                         const SizedBox(height: 18),
