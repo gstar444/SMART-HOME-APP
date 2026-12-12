@@ -224,6 +224,35 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   // ------------------------------------------------- add / edit / remove
+  // रूम का ESP32 और सक्रिय ESP32 एक हों। पुराने रूम (board खाली) पर जाँच नहीं।
+  // मेल न हो तो सेव रोककर संदेश दें, और true लौटाएँ।
+  Future<bool> _roomBoardMismatch(int room) async {
+    final hi = _s.hindi;
+    final want = _esp.roomBoardId(room);
+    if (want.isEmpty) return false;
+    final active = _esp.localBoardId;
+    if (active == want) return false;
+    final msg = hi
+        ? 'इस रूम का ESP32 ($want) अभी सक्रिय नहीं है। पहले उस रूम पर टैप करें, फिर device जोड़ें।'
+        : 'This room\'s ESP32 ($want) is not active. Tap that room first, then add the device.';
+    if (mounted) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(hi ? 'सेव नहीं हुआ' : 'Not saved'),
+          content: Text(msg),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(hi ? 'ठीक है' : 'OK'),
+            ),
+          ],
+        ),
+      );
+    }
+    return true;
+  }
+
   // सेव से पहले ESP32 से pin की जाँच। गलत हो तो कारण और सुझाव दिखाकर true (सेव रोकें)।
   // ESP32 न पहुँचे तो false (सेव पहले जैसा चले)।
   Future<bool> _pinBlocked(DeviceDraft draft) async {
@@ -286,6 +315,7 @@ class _DashboardPageState extends State<DashboardPage> {
       presetIcon: icon,
     );
     if (draft == null || !mounted) return;
+    if (await _roomBoardMismatch(draft.room)) return;
     if (await _pinBlocked(draft)) return;
     final error = await _esp.addDevice(
       name: draft.name,
@@ -343,6 +373,7 @@ class _DashboardPageState extends State<DashboardPage> {
       editing: mine,
     );
     if (draft == null || !mounted) return;
+    if (await _roomBoardMismatch(draft.room)) return;
     if (await _pinBlocked(draft)) return;
     final error = await _esp.updateDevice(
       d.id,
