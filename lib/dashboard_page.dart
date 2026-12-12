@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -847,7 +848,35 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   // ------------------------------------------------------------- sections
+  // टॉप बार का रंग: Light में गहरा, Dark में सफ़ेद।
+  Color _topFg(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Colors.white
+      : const Color(0xFF1C1B1F);
+
+  // टॉप बार: Light में हल्का सफ़ेद ग्लास, Dark में पारदर्शी।
   Widget _topBar(Tr tr) {
+    final light = Theme.of(context).brightness != Brightness.dark;
+    final bar = _topBarRow(tr);
+    if (!light) return bar;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+          ),
+          child: bar,
+        ),
+      ),
+    );
+  }
+
+  Widget _topBarRow(Tr tr) {
     final s = _s;
     return Row(
       children: [
@@ -872,14 +901,14 @@ class _DashboardPageState extends State<DashboardPage> {
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
-              color: Colors.white,
+              color: _topFg(context),
             ),
           ),
         ),
         if (s.devices.length > 1)
           PopupMenuButton<int>(
             tooltip: tr.switchDevice,
-            icon: Icon(Icons.devices_other_outlined, color: Colors.white),
+            icon: Icon(Icons.devices_other_outlined, color: _topFg(context)),
             onSelected: (i) => _sc.update(s.copyWith(activeDevice: i)),
             itemBuilder: (_) => [
               for (var i = 0; i < s.devices.length; i++)
@@ -896,7 +925,7 @@ class _DashboardPageState extends State<DashboardPage> {
           icon: Icon(
             Icons.refresh,
             color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white
+                ? _topFg(context)
                 : const Color(0xFF1C1B1F),
           ),
           onPressed: _esp.refresh,
@@ -907,7 +936,7 @@ class _DashboardPageState extends State<DashboardPage> {
           icon: Icon(
             _esp.online ? Icons.wifi : Icons.wifi_off,
             color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white
+                ? _topFg(context)
                 : const Color(0xFF1C1B1F),
           ),
           onPressed: _openWifi,
@@ -917,7 +946,7 @@ class _DashboardPageState extends State<DashboardPage> {
           tooltip: tr.cloudIconTip,
           icon: Icon(
             color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white
+                ? _topFg(context)
                 : const Color(0xFF1C1B1F),
             switch (_esp.mqtt.phase) {
               MqttPhase.connected => Icons.cloud_done_outlined,
@@ -935,7 +964,7 @@ class _DashboardPageState extends State<DashboardPage> {
           icon: Icon(
             Icons.tune,
             color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.white
+                ? _topFg(context)
                 : const Color(0xFF1C1B1F),
           ),
           onPressed: _openSettings,
