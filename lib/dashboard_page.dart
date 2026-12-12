@@ -857,14 +857,19 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget _topBar(Tr tr) {
     final light = Theme.of(context).brightness != Brightness.dark;
     final bar = _topBarRow(tr);
-    if (!light) return bar;
-    // बिना ब्लर: हल्का सफ़ेद पारदर्शी ग्लास (स्क्रीन के रंग बदलते समय फ़्रीज़ नहीं)।
+    // बिना ब्लर। Day: हल्का सफ़ेद बॉक्स; Night: हल्का गहरा पारदर्शी बॉक्स (टेक्स्ट सफ़ेद)।
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.45),
+        color: light
+            ? Colors.white.withValues(alpha: 0.45)
+            : Colors.white.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: light
+              ? Colors.white.withValues(alpha: 0.6)
+              : Colors.white.withValues(alpha: 0.22),
+        ),
       ),
       child: bar,
     );
