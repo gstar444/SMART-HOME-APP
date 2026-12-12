@@ -594,6 +594,56 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  // रूम का ESP32 चुनें (मौजूदा पर ✓), पुष्टि के साथ बदलें।
+  Future<void> _changeRoomBoard(int index) async {
+    final hi = _s.hindi;
+    final current = _esp.roomBoardId(index);
+    final boards = _esp.boards;
+    if (boards.isEmpty) {
+      _snack(hi ? 'कोई ESP32 नहीं मिला।' : 'No ESP32 found.');
+      return;
+    }
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(hi ? 'इस रूम का ESP32' : 'ESP32 for this room'),
+        children: [
+          for (final b in boards)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, b.id),
+              child: Text(b.id == current ? '${b.id} ✓ (मौजूदा)' : b.id),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || picked == current || !mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(hi ? 'ESP32 बदलें?' : 'Change ESP32?'),
+        content: Text(
+          hi
+              ? 'इस रूम के devices अब $picked से जुड़ेंगे। पक्का?'
+              : 'Devices in this room will now use $picked. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(hi ? 'रद्द करें' : 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(hi ? 'बदलें' : 'Change'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final err = await _esp.setRoomBoard(index, picked);
+    if (!mounted) return;
+    _snack(err ?? (hi ? 'ESP32 बदल दिया गया।' : 'ESP32 changed.'));
+  }
+
   void _roomMenu(int index) {
     final tr = Tr.of(_s);
     showModalBottomSheet<void>(
@@ -609,6 +659,14 @@ class _DashboardPageState extends State<DashboardPage> {
               onTap: () {
                 Navigator.pop(ctx);
                 _renameRoom(index);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.memory),
+              title: Text(_s.hindi ? 'ESP32 बदलें' : 'Change ESP32'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _changeRoomBoard(index);
               },
             ),
             if (_esp.roomNames.length > 1)

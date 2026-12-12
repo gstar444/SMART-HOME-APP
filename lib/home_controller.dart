@@ -573,6 +573,19 @@ class HomeController extends ChangeNotifier {
     ),
   );
 
+  /// रूम का ESP32 बदलें (नाम वही रहे)। सभी boards पर रूम भेजी जाती है।
+  Future<String?> setRoomBoard(int index, String boardId) {
+    if (index < 0 || index >= _rooms.length) {
+      return Future.value(_tr.notConnected);
+    }
+    final r = _rooms[index];
+    return _broadcastRoom(
+      RoomOp.upsert(
+        RoomInfo(id: r.id, name: r.name, rev: r.rev + 1, boardId: boardId),
+      ),
+    );
+  }
+
   Future<String?> renameRoom(int index, String name) {
     if (index < 0 || index >= _rooms.length) {
       return Future.value(_tr.notConnected);
