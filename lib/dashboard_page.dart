@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -859,20 +858,15 @@ class _DashboardPageState extends State<DashboardPage> {
     final light = Theme.of(context).brightness != Brightness.dark;
     final bar = _topBarRow(tr);
     if (!light) return bar;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
-          ),
-          child: bar,
-        ),
+    // बिना ब्लर: हल्का सफ़ेद पारदर्शी ग्लास (स्क्रीन के रंग बदलते समय फ़्रीज़ नहीं)।
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
       ),
+      child: bar,
     );
   }
 
