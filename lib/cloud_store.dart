@@ -57,6 +57,11 @@ class CloudStore {
       'espUrl': espUrl,
     });
     await store.saveCloud(cfg);
+    // Firestore में सिर्फ़ पासवर्ड-रहित सेटिंग (लॉगिन पर वापस आए)।
+    final ref = _doc();
+    if (ref != null) {
+      await ref.set({'mqtt': cfg.toPublicJson()}, SetOptions(merge: true));
+    }
   }
 }
 
