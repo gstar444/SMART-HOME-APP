@@ -56,6 +56,15 @@ class CloudStore {
       'espUrl': espUrl,
     });
     await store.saveCloud(cfg);
+    // MQTT पासवर्ड सिर्फ़ एन्क्रिप्टेड vault में (Firestore में सादा नहीं)।
+    final w = store.vaultWriter;
+    if (w != null && password.isNotEmpty) {
+      try {
+        await w('mqttPassword', password);
+      } catch (_) {
+        // vault न लिखा जा सके तो फ़ोन में सेव है
+      }
+    }
     // Firestore में सिर्फ़ पासवर्ड-रहित सेटिंग (लॉगिन पर वापस आए)।
     final ref = _doc();
     if (ref != null) {

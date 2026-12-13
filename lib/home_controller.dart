@@ -350,6 +350,24 @@ class HomeController extends ChangeNotifier {
     if (dev != null) await store.restoreBoardTokenFromVault(dev.tokenKey);
     await local.reloadToken();
     var c = await store.loadCloud();
+    if (c != null && c.password.isEmpty && store.vaultReader != null) {
+      try {
+        final pw = await store.vaultReader!('mqttPassword');
+        if (pw != null && pw.isNotEmpty) {
+          c = CloudConfig(
+            provider: c.provider,
+            host: c.host,
+            port: c.port,
+            username: c.username,
+            password: pw,
+            homeId: c.homeId,
+            customCaPem: c.customCaPem,
+          );
+        }
+      } catch (_) {
+        // vault न खुले तो पासवर्ड खाली रहेगा
+      }
+    }
     if (c == null) {
       // फ़ोन में नहीं: अकाउंट के Firestore से पासवर्ड-रहित सेटिंग (पासवर्ड एक बार फिर डालना होगा)।
       final m = await CloudStore.loadConfig();
