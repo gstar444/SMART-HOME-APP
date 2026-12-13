@@ -2,8 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'vault_key.dart';
-import 'vault.dart';
+import 'session_vault.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,30 +111,33 @@ class _GateState extends State<_Gate> {
   Future<void> _claimCache() async {
     // इस अकाउंट के लिए अपना token और cloud config (uid से अलग keys)।
     widget.store.owner = widget.user.uid;
-    // token और MQTT का एन्क्रिप्टेड vault: फ़ोन की कुंजी से, Firestore में सिर्फ़ ciphertext।
+    // token और MQTT का एन्क्रिप्टेड vault: लॉगिन पासवर्ड से (Firestore में सिर्फ़ ciphertext)।
+    // पासवर्ड न हो (जैसे Google लॉगिन) तो vault नहीं छुआ जाता; फ़ोन का सेव चलता है।
     final uid = widget.user.uid;
-    widget.store.vaultReader = (key) async {
-      final snap = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(uid)
-          .get();
-      final vault = snap.data()?['vault'];
-      if (vault is! Map) return null;
-      final enc = vault[key];
-      if (enc is! Map) return null;
-      final vk = await VaultKey(PlatformKeyValueStore()).getOrCreate(uid);
-      return Vault.decryptWithKey({
-        'nonce': enc['nonce'] as String,
-        'ct': enc['ct'] as String,
-      }, vk);
-    };
-    widget.store.vaultWriter = (key, value) async {
-      final vk = await VaultKey(PlatformKeyValueStore()).getOrCreate(uid);
-      final enc = await Vault.encryptWithKey(value, vk);
-      await FirebaseFirestore.instance.collection('users').doc(uid).set({
-        'vault': {key: enc},
-      }, SetOptions(merge: true));
-    };
+    final pass = SessionVault.take();
+    if (pass != null) {
+      widget.store.vaultReader = (key) async {
+        final snap = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(uid)
+            .get();
+        final vault = snap.data()?['vault'];
+        if (vault is! Map) return null;
+        final enc = vault[key];
+        if (enc is! Map) return null;
+        return SessionVault.decrypt({
+          'salt': enc['salt'] as String,
+          'nonce': enc['nonce'] as String,
+          'ct': enc['ct'] as String,
+        }, pass);
+      };
+      widget.store.vaultWriter = (key, value) async {
+        final enc = await SessionVault.encrypt(value, pass);
+        await FirebaseFirestore.instance.collection('users').doc(uid).set({
+          'vault': {key: enc},
+        }, SetOptions(merge: true));
+      };
+    }
     await widget.home.reloadAccountConfig(widget.store);
     final p = await SharedPreferences.getInstance();
     if (p.getString('cache_owner') != widget.user.uid) {
