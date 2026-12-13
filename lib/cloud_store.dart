@@ -53,7 +53,6 @@ class CloudStore {
       'port': port,
       'homeId': homeId,
       'username': username,
-      'password': password,
       'espUrl': espUrl,
     });
     await store.saveCloud(cfg);
