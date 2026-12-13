@@ -1,6 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import 'vault_key.dart';
+import 'vault.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dashboard_page.dart';
@@ -108,6 +112,15 @@ class _GateState extends State<_Gate> {
   Future<void> _claimCache() async {
     // इस अकाउंट के लिए अपना token और cloud config (uid से अलग keys)।
     widget.store.owner = widget.user.uid;
+    // token और MQTT का एन्क्रिप्टेड vault: फ़ोन की कुंजी से, Firestore में सिर्फ़ ciphertext।
+    final uid = widget.user.uid;
+    widget.store.vaultWriter = (key, value) async {
+      final vk = await VaultKey(PlatformKeyValueStore()).getOrCreate(uid);
+      final enc = await Vault.encryptWithKey(value, vk);
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'vault': {key: enc},
+      }, SetOptions(merge: true));
+    };
     await widget.home.reloadAccountConfig(widget.store);
     final p = await SharedPreferences.getInstance();
     if (p.getString('cache_owner') != widget.user.uid) {
