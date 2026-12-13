@@ -180,6 +180,13 @@ struct CfgMqtt {
   char homeId[33];
 };
 
+// गेटवे: router बंद होने पर बाकी board इसके AP से जुड़ते हैं। पासवर्ड सिर्फ़ hash रहता है।
+struct CfgGateway {
+  bool enabled;
+  char ssid[33];
+  char passHash[65];   // hex SHA-256 of the gateway password ("" = not set)
+};
+
 struct CfgAuth {
   bool claimed;
   char tokenHash[65];  // hex SHA-256 of the bearer token ("" until claimed)
@@ -194,6 +201,7 @@ struct Config {
   CfgWifi wifi;
   CfgMqtt mqtt;
   CfgAuth auth;
+  CfgGateway gateway;
   uint8_t nRooms;
   CfgRoom rooms[MAX_ROOMS];
   uint8_t nDevices;
