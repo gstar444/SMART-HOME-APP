@@ -190,8 +190,21 @@ class SecureStore {
   /// [boardKey] is the board id once known (sh-xxxxxx), otherwise "url:`<address>`".
   Future<String?> boardToken(String boardKey) => _kv.read(_tokenKey(boardKey));
 
-  Future<void> setBoardToken(String boardKey, String token) =>
-      _kv.write(_tokenKey(boardKey), token);
+  /// अकाउंट का vault लिखने वाला (एन्क्रिप्टेड, Firestore में)। नहीं हो तो सिर्फ़ फ़ोन में।
+  /// fail हो तो फ़ोन का सेव वैसा ही रहता है; ऐप नहीं रुकता।
+  Future<void> Function(String key, String value)? vaultWriter;
+
+  Future<void> setBoardToken(String boardKey, String token) async {
+    await _kv.write(_tokenKey(boardKey), token);
+    final w = vaultWriter;
+    if (w != null) {
+      try {
+        await w(_tokenKey(boardKey), token);
+      } catch (_) {
+        // Firestore में न लिखा जा सके तो भी फ़ोन में सेव है।
+      }
+    }
+  }
 
   Future<void> deleteBoardToken(String boardKey) =>
       _kv.delete(_tokenKey(boardKey));
