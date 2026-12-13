@@ -194,6 +194,22 @@ class SecureStore {
   /// fail हो तो फ़ोन का सेव वैसा ही रहता है; ऐप नहीं रुकता।
   Future<void> Function(String key, String value)? vaultWriter;
 
+  /// vault से token वापस लाने वाला (फ़ोन में न हो तो)। नहीं हो तो कुछ नहीं।
+  Future<String?> Function(String key)? vaultReader;
+
+  /// फ़ोन में token न हो तो vault से वापस लाकर फ़ोन में रखें।
+  Future<void> restoreBoardTokenFromVault(String boardKey) async {
+    if ((await boardToken(boardKey))?.isNotEmpty == true) return;
+    final r = vaultReader;
+    if (r == null) return;
+    try {
+      final v = await r(_tokenKey(boardKey));
+      if (v != null && v.isNotEmpty) await _kv.write(_tokenKey(boardKey), v);
+    } catch (_) {
+      // vault न खुले तो फ़ोन वैसा ही रहता है
+    }
+  }
+
   Future<void> setBoardToken(String boardKey, String token) async {
     await _kv.write(_tokenKey(boardKey), token);
     final w = vaultWriter;

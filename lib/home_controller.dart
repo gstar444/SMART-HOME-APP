@@ -341,6 +341,13 @@ class HomeController extends ChangeNotifier {
   /// Removes everything remembered about a board (used when the board is removed from the app).
   /// लॉगिन पर: इस अकाउंट का token और MQTT config फिर से पढ़ें (restart की ज़रूरत नहीं)।
   Future<void> reloadAccountConfig(SecureStore store) async {
+    // फ़ोन में token न हो तो अकाउंट के vault से वापस लाएँ (पहले, ताकि reloadToken उसे पढ़े)।
+    final dev = settings.value.devices.isEmpty
+        ? null
+        : settings.value.devices[settings.value.activeDevice
+              .clamp(0, settings.value.devices.length - 1)
+              .toInt()];
+    if (dev != null) await store.restoreBoardTokenFromVault(dev.tokenKey);
     await local.reloadToken();
     var c = await store.loadCloud();
     if (c == null) {
