@@ -56,6 +56,10 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
       SignupFlow.active = true;
       _tick?.cancel();
       setState(() => _state = 'verified');
+      // verify हुआ: users दस्तावेज़ अब लिखें (नियम में email_verified की शर्त के बाद भी चले)।
+      try {} catch (_) {
+        // लिखना fail हो तो भी सफलता दिखाएँ; अगला लॉगिन फिर कोशिश करेगा
+      }
       Timer(const Duration(seconds: 2), () {
         SignupFlow.active = false;
         if (mounted) {

@@ -356,6 +356,10 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       final user = cred.user;
       if (user != null) {
         await user.updateDisplayName(name);
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'username': username,
+          'createdAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
         // यूज़रनेम सीधे रिज़र्व: बाकी किसी को नहीं मिलेगा।
         await FirebaseFirestore.instance
             .collection('usernames')
