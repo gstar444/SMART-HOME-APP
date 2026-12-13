@@ -420,7 +420,10 @@ class Esp32Controller extends ChangeNotifier
       final tok = _token;
       if (tok != null) {
         await _store.setBoardToken(id, tok);
-        await _store.deleteBoardToken(dev.tokenKey);
+        // पुरानी key तभी हटे जब नई key में सच में वही token हो (बिना जाँच के न मिटाएँ)।
+        if (await _store.boardToken(id) == tok && dev.tokenKey != id) {
+          await _store.deleteBoardToken(dev.tokenKey);
+        }
       }
       final list = [...s.devices];
       list[i] = dev.copyWith(boardId: id);
