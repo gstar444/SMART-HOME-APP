@@ -10,6 +10,7 @@ import 'mqtt_models.dart';
 import 'mqtt_service.dart';
 import 'settings.dart';
 import 'secure_storage.dart';
+import 'cloud_store.dart';
 import 'snapshot_cache.dart';
 import 'strings.dart';
 import 'strings_cloud.dart';
@@ -341,7 +342,16 @@ class HomeController extends ChangeNotifier {
   /// लॉगिन पर: इस अकाउंट का token और MQTT config फिर से पढ़ें (restart की ज़रूरत नहीं)।
   Future<void> reloadAccountConfig(SecureStore store) async {
     await local.reloadToken();
-    final c = await store.loadCloud();
+    var c = await store.loadCloud();
+    if (c == null) {
+      // फ़ोन में नहीं: अकाउंट के Firestore से पासवर्ड-रहित सेटिंग (पासवर्ड एक बार फिर डालना होगा)।
+      final m = await CloudStore.loadConfig();
+      final mqttPart = m?['mqtt'];
+      if (mqttPart is Map) {
+        c = CloudConfig.fromJson(Map<String, dynamic>.from(mqttPart));
+        await store.saveCloud(c);
+      }
+    }
     if (c != null) await mqtt.configure(c);
   }
 
