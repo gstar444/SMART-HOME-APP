@@ -114,6 +114,21 @@ class _GateState extends State<_Gate> {
     widget.store.owner = widget.user.uid;
     // token और MQTT का एन्क्रिप्टेड vault: फ़ोन की कुंजी से, Firestore में सिर्फ़ ciphertext।
     final uid = widget.user.uid;
+    widget.store.vaultReader = (key) async {
+      final snap = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+      final vault = snap.data()?['vault'];
+      if (vault is! Map) return null;
+      final enc = vault[key];
+      if (enc is! Map) return null;
+      final vk = await VaultKey(PlatformKeyValueStore()).getOrCreate(uid);
+      return Vault.decryptWithKey({
+        'nonce': enc['nonce'] as String,
+        'ct': enc['ct'] as String,
+      }, vk);
+    };
     widget.store.vaultWriter = (key, value) async {
       final vk = await VaultKey(PlatformKeyValueStore()).getOrCreate(uid);
       final enc = await Vault.encryptWithKey(value, vk);
