@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:esp32_controller/vault.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,5 +21,13 @@ void main() {
     final b = await Vault.encrypt('same', 'pw');
     expect(a['ct'] == b['ct'], isFalse);
     expect(a['nonce'] == b['nonce'], isFalse);
+  });
+
+  test('फ़ोन की कुंजी से खुलता है; गलत कुंजी से नहीं', () async {
+    final key = base64Encode(List<int>.generate(32, (i) => i));
+    final other = base64Encode(List<int>.generate(32, (i) => i + 1));
+    final enc = await Vault.encryptWithKey('token-xyz', key);
+    expect(await Vault.decryptWithKey(enc, key), 'token-xyz');
+    expect(await Vault.decryptWithKey(enc, other), isNull);
   });
 }

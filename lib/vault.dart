@@ -19,6 +19,43 @@ class Vault {
     );
   }
 
+  /// फ़ोन की कुंजी (base64, 32 bytes) से एन्क्रिप्ट: पासवर्ड की ज़रूरत नहीं।
+  static Future<Map<String, String>> encryptWithKey(
+    String plain,
+    String keyB64,
+  ) async {
+    final key = SecretKey(base64Decode(keyB64));
+    final box = await AesGcm.with256bits().encrypt(
+      utf8.encode(plain),
+      secretKey: key,
+    );
+    return {
+      'nonce': base64Encode(box.nonce),
+      'ct': base64Encode(box.concatenation(nonce: false, mac: true)),
+    };
+  }
+
+  /// फ़ोन की कुंजी से खोलें। गलत कुंजी या छेड़छाड़ पर null।
+  static Future<String?> decryptWithKey(
+    Map<String, String> data,
+    String keyB64,
+  ) async {
+    try {
+      final nonce = base64Decode(data['nonce']!);
+      final ct = base64Decode(data['ct']!);
+      final key = SecretKey(base64Decode(keyB64));
+      final box = SecretBox(
+        ct.sublist(0, ct.length - 16),
+        nonce: nonce,
+        mac: Mac(ct.sublist(ct.length - 16)),
+      );
+      final clear = await AesGcm.with256bits().decrypt(box, secretKey: key);
+      return utf8.decode(clear);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// सादा टेक्स्ट एन्क्रिप्ट करें। लौटाता है: {salt, nonce, ct} (सभी base64)।
   static Future<Map<String, String>> encrypt(
     String plain,
