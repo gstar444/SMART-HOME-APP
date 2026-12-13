@@ -17,6 +17,7 @@ import 'secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'settings.dart';
+import 'session_vault.dart';
 
 import 'forgot_page.dart';
 
@@ -290,6 +291,10 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
           );
         });
         return;
+      }
+      if (user != null && user.emailVerified) {
+        // vault खोलने के लिए पासवर्ड सिर्फ़ मेमोरी में, थोड़ी देर के लिए।
+        SessionVault.hold(_password.text);
       }
       if (user != null && user.emailVerified && mounted) {
         Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
