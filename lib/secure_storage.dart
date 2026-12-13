@@ -136,6 +136,15 @@ class CloudConfig {
     'customCaPem': customCaPem,
   };
 
+  /// Firestore के लिए: पासवर्ड कभी नहीं (सिर्फ़ गैर-गोपनीय सेटिंग)।
+  Map<String, dynamic> toPublicJson() => {
+    'provider': provider.name,
+    'host': host,
+    'port': port,
+    'username': username,
+    'homeId': homeId,
+  };
+
   factory CloudConfig.fromJson(Map<String, dynamic> j) => CloudConfig(
     provider: providerFromName(j['provider'] as String?),
     host: (j['host'] as String?) ?? '',
