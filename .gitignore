@@ -49,3 +49,6 @@ app.*.map.json
 *.jks
 keystore_b64.txt
 gs_b64.txt
+ks_b64.txt
+check_gs.json
+config_backup_*.json

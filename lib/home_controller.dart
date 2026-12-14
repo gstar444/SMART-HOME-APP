@@ -338,7 +338,6 @@ class HomeController extends ChangeNotifier {
     await c.save(_restored);
   }
 
-  /// Removes everything remembered about a board (used when the board is removed from the app).
   /// लॉगिन पर: इस अकाउंट का token और MQTT config फिर से पढ़ें (restart की ज़रूरत नहीं)।
   Future<void> reloadAccountConfig(SecureStore store) async {
     // फ़ोन में token न हो तो अकाउंट के vault से वापस लाएँ (पहले, ताकि reloadToken उसे पढ़े)।
@@ -387,6 +386,7 @@ class HomeController extends ChangeNotifier {
     _rebuild();
   }
 
+  /// Removes everything remembered about a board (used when the board is removed from the app).
   Future<void> forgetCached(String boardId) async {
     if (_restored.remove(boardId) == null) return;
     _lastSignature = '';
