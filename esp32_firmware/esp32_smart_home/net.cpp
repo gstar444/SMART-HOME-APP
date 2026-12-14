@@ -156,7 +156,7 @@ void netScanRequest() {
 void netScanToJson(JsonObject o) {
   int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) { o["scanning"] = true; o["networks"].to<JsonArray>(); return; }
-  if (n == WIFI_SCAN_FAILED) {                            // विफल: एक बार नया scan, नतीजे का इंतज़ार
+  if (n == -2) {                                          // WIFI_SCAN_FAILED (-2): एक बार नया scan
     WiFi.scanDelete();
     WiFi.scanNetworks(true);
     o["scanning"] = true; o["networks"].to<JsonArray>(); return;
