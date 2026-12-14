@@ -6,7 +6,11 @@
 #define WIFI_AP_STA 3
 #define WIFI_SCAN_RUNNING (-1)
 #define WIFI_AUTH_OPEN 0
-struct IPAddress { String toString() const { return String("192.168.1.50"); } };
+struct IPAddress {
+  IPAddress() {}
+  IPAddress(int, int, int, int) {}
+  String toString() const { return String("192.168.1.50"); }
+};
 struct WiFiClass {
   int status() { return WL_DISCONNECTED; }
   IPAddress localIP() { return IPAddress(); }
@@ -24,6 +28,7 @@ struct WiFiClass {
   void disconnect() {}
   bool softAP(const char*, const char*) { return true; }
   void softAPdisconnect(bool) {}
+  bool softAPConfig(IPAddress, IPAddress, IPAddress) { return true; }
   int softAPgetStationNum() { return 0; }
   int scanNetworks(bool) { return -1; }
   int scanComplete() { return -2; }
