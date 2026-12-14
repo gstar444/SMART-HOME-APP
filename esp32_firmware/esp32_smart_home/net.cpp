@@ -67,6 +67,9 @@ static void beginSta(const char* ssid, const char* pass) {
 static void startAp(bool force = false) {
   if (apActive || (!force && cfg.auth.claimCode[0] == '\0')) return;   // never an open or default-password hotspot
   WiFi.mode(WIFI_AP_STA);                                  // STA stays on so networks can be scanned
+  // AP का IP और DHCP सर्वर साफ़ सेट करें, ताकि फ़ोन को IP मिले।
+  IPAddress apIp(192, 168, 4, 1);
+  WiFi.softAPConfig(apIp, apIp, IPAddress(255, 255, 255, 0));
   apActive = WiFi.softAP(apSsid, cfg.auth.claimCode);
   apStartedAt = millis();
   Serial.printf("[net] setup hotspot \"%s\" %s\n", apSsid, apActive ? "ON (http://192.168.4.1/)" : "FAILED to start");
