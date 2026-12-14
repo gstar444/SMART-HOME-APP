@@ -153,7 +153,11 @@ void netScanRequest() {
 void netScanToJson(JsonObject o) {
   int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) { o["scanning"] = true; o["networks"].to<JsonArray>(); return; }
-  if (n < 0) { WiFi.scanNetworks(true); o["scanning"] = true; o["networks"].to<JsonArray>(); return; }
+  if (n == WIFI_SCAN_FAILED) {                            // विफल: एक बार नया scan, नतीजे का इंतज़ार
+    WiFi.scanDelete();
+    WiFi.scanNetworks(true);
+    o["scanning"] = true; o["networks"].to<JsonArray>(); return;
+  }
 
   int order[40];
   int count = 0;
