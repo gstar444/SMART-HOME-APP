@@ -661,6 +661,12 @@ class Esp32Controller extends ChangeNotifier
   /// Returns a URL like http://192.168.0.110/, or null if nothing answers.
   @override
   Future<String?> findUrl() async {
+    // 0) ESP32 का अपना hotspot (192.168.4.1) हो तो तुरंत वही: बिना खोज के।
+    const hotspotUrl = 'http://192.168.4.1/';
+    if (await _isBoard(hotspotUrl)
+        .timeout(const Duration(milliseconds: 800), onTimeout: () => false)) {
+      return hotspotUrl;
+    }
     // 1) सेव IP सबसे पहले (सबसे तेज़)।
     final saved = _settings.value.activeUrl;
     if (await _isBoard(saved)
