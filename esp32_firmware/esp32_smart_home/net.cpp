@@ -151,6 +151,7 @@ void netWifiStatusToJson(JsonObject o) {
 
 void netScanRequest() {
   scanRetries = 0;
+  if (!netStaUp()) WiFi.disconnect();   // scan के दौरान connect कोशिश विफल होती है; राउटर से जुड़े हों तो नहीं छूते
   WiFi.scanDelete();
   WiFi.scanNetworks(true);
 }
@@ -161,6 +162,7 @@ void netScanToJson(JsonObject o) {
   if (n == -2) {                                          // WIFI_SCAN_FAILED (-2): सीमित retry
     if (scanRetries < 3) {
       scanRetries++;
+      if (!netStaUp()) WiFi.disconnect();
       WiFi.scanDelete();
       WiFi.scanNetworks(true);
       o["scanning"] = true; o["networks"].to<JsonArray>(); return;
