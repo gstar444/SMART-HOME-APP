@@ -21,6 +21,7 @@ static uint32_t pendAt = 0, tryStart = 0;
 static char lastWifiError[40] = "";
 static bool lastUp = false;
 static uint32_t lastChange = 0, lastWifiTry = 0, apStartedAt = 0, restartAt = 0;
+static uint8_t scanRetries = 0;   // scan विफल होने पर नए scan की गिनती (सीमा: 3)
 static char ntpTz[40] = "";
 static bool mdnsStarted = false;
 
@@ -149,6 +150,7 @@ void netWifiStatusToJson(JsonObject o) {
 }
 
 void netScanRequest() {
+  scanRetries = 0;
   WiFi.scanDelete();
   WiFi.scanNetworks(true);
 }
@@ -156,10 +158,15 @@ void netScanRequest() {
 void netScanToJson(JsonObject o) {
   int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) { o["scanning"] = true; o["networks"].to<JsonArray>(); return; }
-  if (n == -2) {                                          // WIFI_SCAN_FAILED (-2): एक बार नया scan
-    WiFi.scanDelete();
-    WiFi.scanNetworks(true);
-    o["scanning"] = true; o["networks"].to<JsonArray>(); return;
+  if (n == -2) {                                          // WIFI_SCAN_FAILED (-2): सीमित retry
+    if (scanRetries < 3) {
+      scanRetries++;
+      WiFi.scanDelete();
+      WiFi.scanNetworks(true);
+      o["scanning"] = true; o["networks"].to<JsonArray>(); return;
+    }
+    o["scanning"] = false; o["networks"].to<JsonArray>();   // 3 बार विफल: app को "नहीं मिला" बताएँ
+    return;
   }
 
   int order[40];
