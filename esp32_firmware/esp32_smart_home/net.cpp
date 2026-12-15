@@ -66,7 +66,7 @@ static void beginSta(const char* ssid, const char* pass) {
 }
 
 static void startAp(bool force = false) {
-  if (apActive || (!force && cfg.auth.claimCode[0] == '\0')) return;   // never an open or default-password hotspot
+  if (apActive || (!force && cfg.auth.claimCode[0] == '\0')) return;   // force=true: router बंद होने पर fallback खुला हो सकता है (मालिक का फ़ैसला)
   WiFi.mode(WIFI_AP_STA);                                  // STA stays on so networks can be scanned
   // AP का IP और DHCP सर्वर साफ़ सेट करें, ताकि फ़ोन को IP मिले।
   IPAddress apIp(192, 168, 4, 1);
@@ -296,9 +296,12 @@ void netTick(uint32_t now) {
         beginSta(cfg.wifi.ssid, cfg.wifi.password);
       }
     } else if (!apActive) {
-      // both tries failed: open the fallback hotspot (its own tick)
+      // both tries failed: open the fallback hotspot
       startAp(true);
-      delay(200);
+    } else if ((uint32_t)(now - lastWifiTry) > 30000UL) {
+      // hotspot चालू है और router अभी नहीं: हर 30 सेकंड router से दोबारा जुड़ने की कोशिश
+      lastWifiTry = now;
+      beginSta(cfg.wifi.ssid, cfg.wifi.password);
     }
   }
 
