@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'login_page.dart';
 import 'settings.dart';
@@ -21,7 +22,7 @@ class VerifyPage extends StatefulWidget {
 
 class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
   static const Duration _window = Duration(minutes: 5);
-  final DateTime _start = DateTime.now();
+  DateTime _start = DateTime.now();
   Timer? _tick;
   Timer? _uiTick;
   DateTime? _lastResend;
@@ -32,6 +33,7 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _loadStart();
     _tick = Timer.periodic(const Duration(seconds: 2), (_) => _check());
     _uiTick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
@@ -80,10 +82,21 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
     return left < 0 ? 0 : left;
   }
 
+  Future<void> _loadStart() async {
+    final p = await SharedPreferences.getInstance();
+    final key = 'verify_start_${widget.user.uid}';
+    final saved = p.getInt(key);
+    if (saved == null) {
+      await p.setInt(key, _start.millisecondsSinceEpoch);
+    } else if (mounted) {
+      setState(() => _start = DateTime.fromMillisecondsSinceEpoch(saved));
+    }
+  }
+
   Future<void> _resend() async {
     if (_cooldownLeft > 0) return;
     try {
-      await FirebaseAuth.instance.currentUser?.sendEmailVerification();
+      await widget.user.sendEmailVerification();
       _lastResend = DateTime.now();
       setState(() => _resendMsg = 'लिंक फिर से भेजा गया है।');
     } catch (e) {
