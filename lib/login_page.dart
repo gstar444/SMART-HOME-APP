@@ -754,87 +754,98 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             ],
           ),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+            child: Column(
               children: [
-                Center(
-                  child: Container(
-                    width: 96,
-                    height: 96,
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _fieldBg,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: _accent, width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          blurRadius: 22,
-                          offset: const Offset(0, 8),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 96,
+                          height: 96,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: _fieldBg,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: _accent, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.45),
+                                blurRadius: 22,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(
+                              'assets/images/app_logo.png',
+                              fit: BoxFit.contain,
+                              cacheWidth: 300,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      ...(_tab == 0 ? _loginFields(l) : _signupFields(l)),
+                      if (_busy) ...[
+                        const SizedBox(height: 14),
+                        const Center(
+                          child: CircularProgressIndicator(color: _accent),
                         ),
                       ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        'assets/images/app_logo.png',
-                        fit: BoxFit.contain,
-                        cacheWidth: 300,
+                      if (_info != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          _info!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _ok, fontSize: 13),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _danger, fontSize: 13),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _accent,
+                          side: const BorderSide(color: _accent),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () => _set(() {
+                          _tab = _tab == 0 ? 1 : 0;
+                          _error = null;
+                          _info = null;
+                          _awaitingVerify = false;
+                        }),
+                        child: Text(
+                          _tab == 0
+                              ? l.t('नया अकाउंट बनाएँ', 'Create new account')
+                              : l.t('लॉगिन पर लौटें', 'Back to sign in'),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                ...(_tab == 0 ? _loginFields(l) : _signupFields(l)),
-                if (_busy) ...[
-                  const SizedBox(height: 14),
-                  const Center(
-                    child: CircularProgressIndicator(color: _accent),
-                  ),
-                ],
-                if (_info != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _info!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: _ok, fontSize: 13),
-                  ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: _danger, fontSize: 13),
-                  ),
-                ],
-                const SizedBox(height: 28),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _accent,
-                    side: const BorderSide(color: _accent),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () => _set(() {
-                    _tab = _tab == 0 ? 1 : 0;
-                    _error = null;
-                    _info = null;
-                    _awaitingVerify = false;
-                  }),
-                  child: Text(
-                    _tab == 0
-                        ? l.t('नया अकाउंट बनाएँ', 'Create new account')
-                        : l.t('लॉगिन पर लौटें', 'Back to sign in'),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Center(
-                  child: Text(
-                    'GSTAR HOME',
-                    style: TextStyle(color: _muted, fontSize: 12),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'GSTAR HOME',
+                        style: TextStyle(color: _muted, fontSize: 12),
+                      ),
+                    ],
                   ),
                 ),
               ],
