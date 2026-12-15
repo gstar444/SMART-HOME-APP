@@ -4,6 +4,7 @@
 #include <WiFiUdp.h>
 
 #include "config_model.h"
+#include "runtime.h"   // gBoardId
 
 static const uint16_t kDiscoveryPort = 47808;   // ऐप इसी पोर्ट पर भेजता है
 static WiFiUDP udp;
