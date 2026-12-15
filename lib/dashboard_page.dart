@@ -1034,12 +1034,6 @@ class _DashboardPageState extends State<DashboardPage> {
     final online = _esp.online;
     final ssid = (st == null || st.ssid.isEmpty) ? '—' : st.ssid;
     final signal = (st == null || !online) ? '—' : '${st.rssi} dBm';
-    final toggle = ThemeToggle(
-      dark: dark,
-      onChanged: (_) => _sc.update(
-        _s.copyWith(themeMode: dark ? ThemeMode.light : ThemeMode.dark),
-      ),
-    );
     final clock = ClockCard(tr: tr, glow: accent, ssid: ssid);
     final infoRow = Row(
       children: [
@@ -1074,13 +1068,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(child: clock),
-            const SizedBox(width: 10),
-            toggle,
-          ],
-        ),
+        Row(children: [Expanded(child: clock)]),
         const SizedBox(height: 12),
         infoRow,
       ],
