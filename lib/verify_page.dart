@@ -115,46 +115,93 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final l = Lx(widget.settings.value.hindi);
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: _state == 'verified'
-              ? _box(
-                  true,
-                  l.t(
-                    'आपका अकाउंट सक्सेसफुली बन चुका है',
-                    'Your account has been created successfully',
-                  ),
-                  l.t(
-                    'कृपया आप जो आईडी पासवर्ड बनाए हैं उससे लॉगिन करें।',
-                    'Please sign in with the username and password you created.',
-                  ),
-                  l.t('लॉगिन पेज पर जाएँ', 'Go to sign-in'),
-                  () {
-                    Navigator.of(
-                      context,
-                      rootNavigator: true,
-                    ).pushAndRemoveUntil(
-                      MaterialPageRoute<void>(
-                        builder: (_) => LoginPage(settings: widget.settings),
-                      ),
-                      (_) => false,
-                    );
-                  },
-                )
-              : _state == 'timeout'
-              ? _box(
-                  false,
-                  l.t('समय समाप्त', 'Time is up'),
-                  '${l.t('आपका अकाउंट नहीं बना।', 'Your account was not created.')}\n${l.t('ईमेल verify नहीं हुआ।', 'Your email was not verified.')}',
-                  l.t('फिर से कोशिश करें', 'Try again'),
-                  () => _discardAndRetry(),
-                )
-              : _waiting(l),
+    return PopScope(
+      canPop: _state != 'waiting',
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmCancel();
+      },
+      child: Scaffold(
+        appBar: _state == 'waiting'
+            ? AppBar(
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _confirmCancel,
+                ),
+                title: Text(l.t('अकाउंट बनाएँ', 'Create account')),
+              )
+            : null,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: _state == 'verified'
+                ? _box(
+                    true,
+                    l.t(
+                      'आपका अकाउंट सक्सेसफुली बन चुका है',
+                      'Your account has been created successfully',
+                    ),
+                    l.t(
+                      'कृपया आप जो आईडी पासवर्ड बनाए हैं उससे लॉगिन करें।',
+                      'Please sign in with the username and password you created.',
+                    ),
+                    l.t('लॉगिन पेज पर जाएँ', 'Go to sign-in'),
+                    () {
+                      Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).pushAndRemoveUntil(
+                        MaterialPageRoute<void>(
+                          builder: (_) => LoginPage(settings: widget.settings),
+                        ),
+                        (_) => false,
+                      );
+                    },
+                  )
+                : _state == 'timeout'
+                ? _box(
+                    false,
+                    l.t('समय समाप्त', 'Time is up'),
+                    '${l.t('आपका अकाउंट नहीं बना।', 'Your account was not created.')}\n${l.t('ईमेल verify नहीं हुआ।', 'Your email was not verified.')}',
+                    l.t('फिर से कोशिश करें', 'Try again'),
+                    () => _discardAndRetry(),
+                  )
+                : _waiting(l),
+          ),
         ),
       ),
     );
+  }
+
+  // बैक या रद्द: पुष्टि लें; हाँ हो तो अधूरा अकाउंट हटाकर साइन-अप पर लौटें।
+  Future<void> _confirmCancel() async {
+    final l = Lx(widget.settings.value.hindi);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.t('अकाउंट बनाना रद्द करें?', 'Cancel account creation?')),
+        content: Text(
+          l.t(
+            'अधूरा अकाउंट हटा दिया जाएगा। आप साइन-अप फ़ॉर्म पर लौट जाएँगे।',
+            'The unfinished account will be deleted. You will return to the sign-up form.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.t('नहीं', 'No')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.t('हाँ, रद्द करें', 'Yes, cancel')),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final p = await SharedPreferences.getInstance();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) await p.remove('verify_start_$uid');
+    await _discardAndRetry();
   }
 
   // समय समाप्त: verify न हुआ अकाउंट (Auth + डेटा) हटाएँ, फिर लॉगिन पर लौटें।
@@ -268,6 +315,20 @@ class _VerifyPageState extends State<VerifyPage> with WidgetsBindingObserver {
                             'लिंक फिर से भेजें ($cool सेकंड बाद)',
                             'Resend link (in ${cool}s)',
                           ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFB3261E),
+                    side: const BorderSide(color: Color(0xFFB3261E)),
+                  ),
+                  onPressed: _confirmCancel,
+                  child: Text(
+                    l.t('अकाउंट बनाना रद्द करें', 'Cancel account creation'),
                   ),
                 ),
               ),
