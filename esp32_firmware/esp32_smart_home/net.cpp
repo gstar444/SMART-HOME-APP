@@ -304,6 +304,7 @@ void netTick(uint32_t now) {
     } else if ((uint32_t)(now - lastWifiTry) > 30000UL) {
       // hotspot चालू है और router अभी नहीं: हर 30 सेकंड router से दोबारा जुड़ने की कोशिश
       lastWifiTry = now;
+      WiFi.disconnect();
       beginSta(cfg.wifi.ssid, cfg.wifi.password);
     }
   }
