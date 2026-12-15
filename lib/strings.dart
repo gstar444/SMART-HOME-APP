@@ -415,8 +415,8 @@ class Tr {
   String get wifiResetDone => _t('Wi-Fi रीसेट हो गया', 'Wi-Fi was reset');
   String get setupModeTitle => _t('ESP32 सेटअप मोड', 'ESP32 setup mode');
   String get setupModeHelp => _t(
-    'ESP32 किसी Wi-Fi से न जुड़ पाए (या रीसेट हो) तो वह अपना हॉटस्पॉट "SmartHome-Setup" चालू कर देता है (पासवर्ड: 12345678)। फ़ोन के Wi-Fi में उसे चुनें, फिर नीचे का बटन दबाकर यहीं से घर का Wi-Fi चुनें। अगर कनेक्ट न हो तो फ़ोन का मोबाइल डेटा बंद करके देखें।',
-    'If the ESP32 cannot join a Wi-Fi (or was reset) it starts its own hotspot "SmartHome-Setup" (password: 12345678). Join it in your phone Wi-Fi list, then use the button below and choose your home Wi-Fi here. If it does not connect, try turning off mobile data.',
+    'ESP32 किसी Wi-Fi से न जुड़ पाए (या रीसेट हो) तो वह अपना हॉटस्पॉट "SmartHome-Setup" चालू कर देता है (बिना पासवर्ड)। फ़ोन के Wi-Fi में उसे चुनें, फिर नीचे का बटन दबाकर यहीं से घर का Wi-Fi चुनें। अगर कनेक्ट न हो तो फ़ोन का मोबाइल डेटा बंद करके देखें।',
+    'If the ESP32 cannot join a Wi-Fi (or was reset) it starts its own hotspot "SmartHome-Setup" (no password). Join it in your phone Wi-Fi list, then use the button below and choose your home Wi-Fi here. If it does not connect, try turning off mobile data.',
   );
   String get useSetupAddress => _t(
     'ऐप को सेटअप पते (192.168.4.1) से जोड़ें',
