@@ -22,6 +22,7 @@ static char lastWifiError[40] = "";
 static bool lastUp = false;
 static uint32_t lastChange = 0, lastWifiTry = 0, apStartedAt = 0, restartAt = 0;
 static uint8_t scanRetries = 0;   // scan विफल होने पर नए scan की गिनती (सीमा: 3)
+static uint32_t scanHoldUntil = 0;   // scan के दौरान router से दोबारा जुड़ने की कोशिश रोकें
 static char ntpTz[40] = "";
 static bool mdnsStarted = false;
 
@@ -151,6 +152,8 @@ void netWifiStatusToJson(JsonObject o) {
 
 void netScanRequest() {
   scanRetries = 0;
+  scanHoldUntil = millis() + 20000UL;   // 20 s तक router की कोशिश रुकेगी
+  WiFi.disconnect();                    // radio खाली: scan में दखल न हो
   WiFi.scanDelete();
   WiFi.scanNetworks(true);
 }
@@ -287,7 +290,7 @@ void netTick(uint32_t now) {
   if (up) {
     wifiFailCount = 0;
     if (apActive) stopAp();
-  } else if (cfg.wifi.ssid[0]) {
+  } else if (cfg.wifi.ssid[0] && (int32_t)(millis() - scanHoldUntil) >= 0) {
     if (wifiFailCount < 2) {
       if ((uint32_t)(now - lastWifiTry) > 5000UL) {
         lastWifiTry = now;
