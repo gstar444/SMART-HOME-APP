@@ -31,6 +31,23 @@ class CloudStore {
     return CloudSetup.fromMap(data);
   }
 
+  /// Cloud पेज के Save पर: पासवर्ड vault में और पासवर्ड-रहित सेटिंग Firestore में।
+  /// (पहले यह सिर्फ़ फ़ोन में जाता था, इसलिए दूसरे फ़ोन पर कुछ नहीं आता था।)
+  static Future<void> syncPublic(CloudConfig cfg, SecureStore store) async {
+    final w = store.vaultWriter;
+    if (w != null && cfg.password.isNotEmpty) {
+      try {
+        await w('mqttPassword', cfg.password);
+      } catch (_) {
+        // vault न लिखा जा सके तो फ़ोन में सेव है
+      }
+    }
+    final ref = _doc();
+    if (ref != null) {
+      await ref.set({'mqtt': cfg.toPublicJson()}, SetOptions(merge: true));
+    }
+  }
+
   /// सेटअप को Firestore और फ़ोन की secure storage, दोनों में सेव करता है।
   static Future<void> saveSetup({
     required String host,

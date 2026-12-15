@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'cloud_store.dart';
 import 'mqtt_service.dart';
 import 'secure_storage.dart';
 import 'settings.dart';
@@ -103,6 +104,7 @@ class _CloudSettingsPageState extends State<CloudSettingsPage> {
     final store = context.read<SecureStore>();
     final mqtt = context.read<MqttService>();
     await store.saveCloud(cfg);
+    await CloudStore.syncPublic(cfg, store);
     await mqtt.configure(cfg);
     if (!mounted) return;
     setState(() => _busy = false);
