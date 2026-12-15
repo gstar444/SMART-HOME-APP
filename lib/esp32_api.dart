@@ -746,10 +746,12 @@ class Esp32Controller extends ChangeNotifier
 
   /// फ़ोन जिस Wi-Fi से जुड़ा है, उसका IPv4 prefix (जैसे 192.168.1)। न मिले तो null।
   static Future<String?> _phonePrefix() async {
+    // फ़ोन का Wi-Fi (wlan*) पहले: मोबाइल डेटा का private IP गलत network चुन सकता है।
     try {
       final ifaces = await NetworkInterface.list(
         type: InternetAddressType.IPv4,
       );
+      String? fallback;
       for (final i in ifaces) {
         for (final a in i.addresses) {
           final ip = a.address;
@@ -761,9 +763,13 @@ class Esp32Controller extends ChangeNotifier
               first == 192 && second == 168 ||
               first == 10 ||
               (first == 172 && second >= 16 && second <= 31);
-          if (priv) return '${p[0]}.${p[1]}.${p[2]}';
+          if (!priv) continue;
+          final prefix = '${p[0]}.${p[1]}.${p[2]}';
+          if (i.name.startsWith('wlan')) return prefix;
+          fallback ??= prefix;
         }
       }
+      return fallback;
     } catch (_) {}
     return null;
   }
