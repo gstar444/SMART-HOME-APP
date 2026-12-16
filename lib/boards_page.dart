@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'firmware_update.dart';
+
 import 'esp32_api.dart';
 import 'home_controller.dart';
 import 'mqtt_models.dart';
@@ -515,6 +517,96 @@ class _BoardsPageState extends State<BoardsPage> {
     );
   }
 
+  // Firmware अपडेट: नया version खोजें, MD5 जाँचकर बोर्ड को भेजें (पुष्टि के बाद)।
+  Future<void> _firmwareUpdate(Tr tr, int index, String current) async {
+    final hi = tr.hi;
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String t) => messenger.showSnackBar(SnackBar(content: Text(t)));
+    final settings = context.read<SettingsController>();
+    final store = context.read<SecureStore>();
+    final d = settings.value.devices[index];
+    if (d.url.isEmpty) {
+      say(
+        hi
+            ? 'इस board का local पता नहीं है।'
+            : 'This board has no local address.',
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final release = await fetchLatestFirmware();
+      if (!mounted) return;
+      if (release == null) {
+        say(
+          hi
+              ? 'नया firmware नहीं मिला (इंटरनेट जाँचें)।'
+              : 'Could not check for firmware (check internet).',
+        );
+        return;
+      }
+      if (!isNewerVersion(release.version, current)) {
+        say(
+          hi
+              ? 'आप नवीनतम version पर हैं ($current)।'
+              : 'Already on the latest version ($current).',
+        );
+        return;
+      }
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(
+            hi
+                ? 'Firmware ${release.version} अपडेट करें?'
+                : 'Update to firmware ${release.version}?',
+          ),
+          content: Text(
+            hi ? 'अपडेट के दौरान board कुछ सेकंड बंद होगा। बिजली न काटें।' : 'The board will restart during the update. Do not cut the power.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(hi ? 'रद्द करें' : 'Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(hi ? 'अपडेट करें' : 'Update'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      final token = await store.boardToken(d.tokenKey);
+      if (!mounted) return;
+      if (token == null || token.isEmpty) {
+        say(hi ? 'इस board का token नहीं है।' : 'No token for this board.');
+        return;
+      }
+      final bin = await downloadVerifiedFirmware(release);
+      if (!mounted) return;
+      if (bin == null) {
+        say(
+          hi
+              ? 'फ़ाइल डाउनलोड या जाँच (MD5) विफल।'
+              : 'Download or MD5 check failed.',
+        );
+        return;
+      }
+      final err = await uploadFirmware(boardUrl: d.url, token: token, bin: bin);
+      if (!mounted) return;
+      say(
+        err == null
+            ? (hi
+                  ? 'अपडेट भेजा गया। board फिर चालू हो रहा है।'
+                  : 'Update sent. The board is restarting.')
+            : (hi ? 'अपडेट विफल: $err' : 'Update failed: $err'),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Widget _tile(BuildContext context, Tr tr, AppSettings s, _Entry e) {
     final st = e.status;
     final d = e.device;
@@ -561,6 +653,8 @@ class _BoardsPageState extends State<BoardsPage> {
                     _sendCloudLogin(tr, index);
                   case 'settings':
                     _boardSettings(tr, index, name);
+                  case 'firmware':
+                    _firmwareUpdate(tr, index, e.status?.fw ?? '');
                   case 'remove':
                     _remove(tr, index);
                 }
@@ -569,6 +663,10 @@ class _BoardsPageState extends State<BoardsPage> {
                 PopupMenuItem(value: 'use', child: Text(tr.useLocally)),
                 PopupMenuItem(value: 'address', child: Text(tr.setAddress)),
                 PopupMenuItem(value: 'settings', child: Text(tr.boardSettings)),
+                PopupMenuItem(
+                  value: 'firmware',
+                  child: Text(tr.hi ? 'Firmware अपडेट' : 'Update firmware'),
+                ),
                 PopupMenuItem(value: 'cloud', child: Text(tr.sendCloudLogin)),
                 PopupMenuItem(value: 'show', child: Text(tr.showToken)),
                 PopupMenuItem(value: 'rotate', child: Text(tr.changeToken)),
