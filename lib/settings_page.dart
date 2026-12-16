@@ -377,6 +377,28 @@ class SettingsPage extends StatelessWidget {
                   style: const TextStyle(color: Colors.red),
                 ),
                 onTap: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(tr.hi ? 'लॉग आउट करें?' : 'Log out?'),
+                      content: Text(
+                        tr.hi
+                            ? 'क्या आप सच में लॉग आउट करना चाहते हैं?'
+                            : 'Do you really want to log out?',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(tr.hi ? 'नहीं' : 'No'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(tr.hi ? 'हाँ, लॉग आउट' : 'Yes, log out'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true || !context.mounted) return;
                   final nav = Navigator.of(context, rootNavigator: true);
                   // पिछले अकाउंट का कैश (devices, rooms) साफ़, ताकि अगला अकाउंट खाली शुरू करे।
                   await context.read<HomeController>().cache?.clear();
