@@ -14,7 +14,7 @@ const String kBgDimKey = 'home_bg_dim';
 const Color _base = Color(0xFF0B1020);
 const Color _accent = Color(0xFF7C5CF0);
 
-enum BgPreset { aurora, ocean, ember, forest, grid }
+enum BgPreset { cheetah, tulips, tulips2, leaf, grid }
 
 /// सेव की हुई होम स्क्रीन की पृष्ठभूमि। डैशबोर्ड इसे बाद में पढ़ेगा।
 class HomeBackground {
@@ -37,7 +37,8 @@ class HomeBackground {
         ? null
         : BgPreset.values.firstWhere(
             (e) => e.name == name,
-            orElse: () => BgPreset.aurora,
+            orElse: () =>
+                BgPreset.cheetah, // पुराने gradient नाम आएँ तो पहली फ़ोटो
           );
     final photo = p.getString(kBgPhotoKey);
     final exists = photo != null && File(photo).existsSync();
@@ -59,7 +60,7 @@ class BackgroundPage extends StatefulWidget {
 }
 
 class _BackgroundPageState extends State<BackgroundPage> {
-  BgPreset _preset = BgPreset.aurora;
+  BgPreset _preset = BgPreset.cheetah;
   String? _photo;
   double _dim = 0.45;
   bool _saving = false;
@@ -70,7 +71,7 @@ class _BackgroundPageState extends State<BackgroundPage> {
     HomeBackground.load().then((bg) {
       if (!mounted) return;
       setState(() {
-        _preset = bg.preset ?? BgPreset.aurora;
+        _preset = bg.preset ?? BgPreset.cheetah;
         _photo = bg.photoPath;
         _dim = bg.dim;
       });
@@ -98,7 +99,7 @@ class _BackgroundPageState extends State<BackgroundPage> {
   });
 
   void _reset() => setState(() {
-    _preset = BgPreset.aurora;
+    _preset = BgPreset.cheetah;
     _photo = null;
     _dim = 0.45;
   });
@@ -142,10 +143,10 @@ class _BackgroundPageState extends State<BackgroundPage> {
             crossAxisSpacing: 10,
             childAspectRatio: 0.78,
             children: [
-              _presetTile('Aurora', BgPreset.aurora),
-              _presetTile('Ocean', BgPreset.ocean),
-              _presetTile('Ember', BgPreset.ember),
-              _presetTile('Forest', BgPreset.forest),
+              _presetTile('Cheetah', BgPreset.cheetah),
+              _presetTile('Tulips', BgPreset.tulips),
+              _presetTile('Tulips 2', BgPreset.tulips2),
+              _presetTile('Leaf', BgPreset.leaf),
               _presetTile('Grid', BgPreset.grid),
               _galleryTile(),
             ],
@@ -293,21 +294,18 @@ class _BackgroundPageState extends State<BackgroundPage> {
   }
 }
 
-Color glowFor(BgPreset p) => switch (p) {
-  BgPreset.aurora => const Color(0x8C7C5CF0),
-  BgPreset.ocean => const Color(0x802DD4BF),
-  BgPreset.ember => const Color(0x73F97316),
-  BgPreset.forest => const Color(0x6622C55E),
-  BgPreset.grid => const Color(0x00000000),
+/// फ़ोटो वाले विकल्प: asset का रास्ता।
+String? wallpaperAsset(BgPreset p) => switch (p) {
+  BgPreset.cheetah => 'assets/wallpapers/cheetah.jpg',
+  BgPreset.tulips => 'assets/wallpapers/tulips.jpg',
+  BgPreset.tulips2 => 'assets/wallpapers/tulips2.jpg',
+  BgPreset.leaf => 'assets/wallpapers/leaf.jpg',
+  BgPreset.grid => null,
 };
 
-Alignment centerFor(BgPreset p) => switch (p) {
-  BgPreset.aurora => const Alignment(0.5, -0.6),
-  BgPreset.ocean => const Alignment(-0.6, 0.6),
-  BgPreset.ember => const Alignment(0.4, 0.9),
-  BgPreset.forest => const Alignment(-0.4, -0.5),
-  BgPreset.grid => Alignment.center,
-};
+Color glowFor(BgPreset p) => const Color(0x00000000);
+
+Alignment centerFor(BgPreset p) => Alignment.center;
 
 class PresetBg extends StatelessWidget {
   const PresetBg({super.key, required this.preset});
@@ -321,6 +319,16 @@ class PresetBg extends StatelessWidget {
         children: [
           const ColoredBox(color: _base),
           CustomPaint(painter: DotsPainter()),
+        ],
+      );
+    }
+    final asset = wallpaperAsset(preset);
+    if (asset != null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(asset, fit: BoxFit.cover),
+          const ColoredBox(color: Color(0x40000000)),
         ],
       );
     }
