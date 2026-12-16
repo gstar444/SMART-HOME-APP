@@ -736,6 +736,9 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       builder: (context, _) {
         final hindi = widget.settings.value.hindi;
         final l = Lx(hindi);
+        final kbOpen =
+            MediaQuery.viewInsetsOf(context).bottom >
+            0; // फ़ोन का कीबोर्ड खुला है
         return Scaffold(
           backgroundColor: _bg,
           appBar: AppBar(
@@ -762,8 +765,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                     children: [
                       Center(
                         child: Container(
-                          width: 96,
-                          height: 96,
+                          width: kbOpen ? 56 : 96,
+                          height: kbOpen ? 56 : 96,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: _fieldBg,
@@ -814,40 +817,41 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _accent,
-                          side: const BorderSide(color: _accent),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                if (!kbOpen)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _accent,
+                            side: const BorderSide(color: _accent),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: () => _set(() {
+                            _tab = _tab == 0 ? 1 : 0;
+                            _error = null;
+                            _info = null;
+                            _awaitingVerify = false;
+                          }),
+                          child: Text(
+                            _tab == 0
+                                ? l.t('नया अकाउंट बनाएँ', 'Create new account')
+                                : l.t('लॉगिन पर लौटें', 'Back to sign in'),
                           ),
                         ),
-                        onPressed: () => _set(() {
-                          _tab = _tab == 0 ? 1 : 0;
-                          _error = null;
-                          _info = null;
-                          _awaitingVerify = false;
-                        }),
-                        child: Text(
-                          _tab == 0
-                              ? l.t('नया अकाउंट बनाएँ', 'Create new account')
-                              : l.t('लॉगिन पर लौटें', 'Back to sign in'),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'GSTAR HOME',
+                          style: TextStyle(color: _muted, fontSize: 12),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'GSTAR HOME',
-                        style: TextStyle(color: _muted, fontSize: 12),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
