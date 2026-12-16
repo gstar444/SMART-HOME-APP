@@ -2,6 +2,8 @@
 
 #include <WebServer.h>
 #include <WiFi.h>
+#include <Update.h>
+#include <esp_ota_ops.h>
 
 #include "automation.h"
 #include "cloud.h"
@@ -531,6 +533,57 @@ static void hNotFound() {
   sendErr(404, "not_found");
 }
 
+// ------------------------------------------------------------------ firmware update (OTA)
+// The phone downloads the release .bin and POSTs it here as a multipart upload with:
+//   Authorization: Bearer <token>   (checked first, like every other route)
+//   X-MD5: <32 hex chars>           (the whole file is checked against it before the reboot)
+// The new image goes to the inactive app slot. The current image stays until the new one proves itself.
+static bool otaSent = false;       // a response was already sent (auth or input error)
+static bool otaStarted = false;
+static bool otaFinished = false;
+
+static void hOtaUpload() {
+  HTTPUpload& up = server.upload();
+  if (up.status == UPLOAD_FILE_START) {
+    otaSent = false; otaStarted = false; otaFinished = false;
+    if (!authorized()) { otaSent = true; return; }   // authorized() already sent the error
+    String md5 = server.header("X-MD5");
+    if (md5.length() != 32) { sendErr(400, "missing_md5"); otaSent = true; return; }
+    if (!Update.begin(UPDATE_SIZE_UNKNOWN)) { sendErr(507, "no_space"); otaSent = true; return; }
+    Update.setMD5(md5.c_str());
+    otaStarted = true;
+  } else if (up.status == UPLOAD_FILE_WRITE) {
+    if (!otaStarted) return;
+    if (Update.write(up.buf, up.currentSize) != up.currentSize) {
+      Update.abort();
+      otaStarted = false;
+    }
+  } else if (up.status == UPLOAD_FILE_END) {
+    if (!otaStarted) return;
+    otaFinished = Update.end(true);   // checks the MD5 and marks the new slot for the next boot
+    otaStarted = false;
+  } else if (up.status == UPLOAD_FILE_ABORTED) {
+    if (otaStarted) Update.abort();
+    otaStarted = false;
+  }
+}
+
+static void hOtaDone() {
+  if (otaSent) return;                 // response already sent
+  if (!otaFinished) { sendErr(422, "update_failed"); return; }
+  server.send(200, "application/json", "{\"ok\":true,\"rebooting\":true}");
+  netRestartSoon(1500);                // restart into the new firmware
+}
+
+// Rollback safety: after an update, the new firmware must keep running for 60 s before it is kept.
+// If it crashes or reboots before that, the bootloader returns to the previous firmware.
+void otaConfirmTick(uint32_t now) {
+  static bool confirmed = false;
+  if (confirmed || now < 60000UL) return;
+  confirmed = true;
+  esp_ota_mark_app_valid_cancel_rollback();
+}
+
 void apiBegin() {
   static const char* hdrs[] = {"Authorization"};   // WebServer::collectHeaders wants a non-const array
   server.collectHeaders(hdrs, 1);
@@ -566,6 +619,7 @@ void apiBegin() {
   server.on("/api/v2/config/ca/remove", HTTP_POST, hCaRemove);
   server.on("/api/v2/config/replace", HTTP_POST, hConfigReplace);
   server.on("/api/v2/auth/rotate", HTTP_POST, hTokenRotate);
+  server.on("/api/v2/ota", HTTP_POST, hOtaDone, hOtaUpload);
 
   server.on("/api/v2/wifi/scan", HTTP_POST, hWifiScanStart);
   server.on("/api/v2/wifi/connect", HTTP_POST, hWifiConnect);

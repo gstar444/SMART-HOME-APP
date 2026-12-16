@@ -5,10 +5,13 @@
 #include <functional>
 #include "Arduino.h"
 enum HTTPMethod { HTTP_GET, HTTP_POST };
+enum HTTPUploadStatus { UPLOAD_FILE_START, UPLOAD_FILE_WRITE, UPLOAD_FILE_END, UPLOAD_FILE_ABORTED };
+struct HTTPUpload { HTTPUploadStatus status = UPLOAD_FILE_START; uint8_t* buf = nullptr; size_t currentSize = 0; };
 struct WebServer {
   WebServer(int) {}
   typedef std::function<void(void)> THandlerFunction;
-  struct Route { std::string uri; HTTPMethod method; THandlerFunction handler; };
+  struct Route { std::string uri; HTTPMethod method; THandlerFunction handler; THandlerFunction upload; };
+  HTTPUpload uploadState;
   std::vector<Route> routes;
   THandlerFunction notFound;
   std::vector<std::string> collected;
@@ -17,7 +20,9 @@ struct WebServer {
   // last response
   int status = 0; std::string body; std::map<std::string, std::string> resHeaders;
 
-  void on(const char* uri, HTTPMethod m, THandlerFunction h) { routes.push_back({uri, m, h}); }
+  void on(const char* uri, HTTPMethod m, THandlerFunction h) { routes.push_back({uri, m, h, nullptr}); }
+  void on(const char* uri, HTTPMethod m, THandlerFunction h, THandlerFunction up) { routes.push_back({uri, m, h, up}); }
+  HTTPUpload& upload() { return uploadState; }
   void onNotFound(THandlerFunction h) { notFound = h; }
   void begin() {}
   void handleClient() {}

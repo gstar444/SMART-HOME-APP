@@ -20,3 +20,4 @@
 
 void apiBegin();
 void apiTick();
+void otaConfirmTick(uint32_t now);

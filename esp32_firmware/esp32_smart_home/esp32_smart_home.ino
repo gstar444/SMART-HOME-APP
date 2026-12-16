@@ -78,6 +78,7 @@ void loop() {
   devTick(now);            // PIR, DHT, estimated energy, safety auto-off
   automationTick(now);     // schedules + automations (local)
   netTick(now);            // Wi-Fi, hotspot, NTP, credential-reset button
+  otaConfirmTick(now);   // OTA: नया firmware 60 s चले तो पक्का
   cloudTick(now);          // MQTT (a connection attempt can block for a few seconds; relays keep their state)
   delay(2);
 }
