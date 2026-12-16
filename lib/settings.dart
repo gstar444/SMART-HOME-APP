@@ -76,7 +76,7 @@ class AppSettings {
     this.autoRefreshSeconds = 0,
     this.timeoutSeconds = 15,
     this.javaScript = true,
-    this.hindi = true,
+    this.hindi = false, // डिफ़ॉल्ट भाषा English
     this.pollSeconds = 2,
     this.cameraUrl = '',
     this.rooms = defaultRooms,
