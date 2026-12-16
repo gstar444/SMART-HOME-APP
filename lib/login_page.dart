@@ -39,7 +39,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   // फ़ोन की सिस्टम Light/Dark सेटिंग के हिसाब से रंग (Instagram जैसा)।
-  bool get _lpDark => Theme.of(context).brightness == Brightness.dark;
+  bool get _lpDark => false; // लॉगिन हमेशा Light (Instagram की तरह)
   Color get _bg => _lpDark ? const Color(0xFF0B0D12) : const Color(0xFFFFFFFF);
   Color get _fieldBg =>
       _lpDark ? const Color(0xFF14161C) : const Color(0xFFFFFFFF);
@@ -53,6 +53,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
   Color get _danger =>
       _lpDark ? const Color(0xFFF2B8B5) : const Color(0xFFB3261E);
   Color get _ok => _lpDark ? const Color(0xFF7BD88F) : const Color(0xFF1B7F3B);
+  Color get _grey => const Color(0xFFDBDBDB);
 
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -484,12 +485,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         obscureText: password && _obscure,
         style: TextStyle(color: _text, fontSize: 15),
         decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          labelStyle: TextStyle(color: _muted),
-          floatingLabelStyle: TextStyle(color: _accent),
+          hintText: hint ?? label,
           hintStyle: const TextStyle(color: Color(0xFF6F6A78)),
-          prefixIcon: Icon(icon, color: _muted),
           suffixIcon: password
               ? IconButton(
                   icon: Icon(
@@ -508,10 +505,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             vertical: 16,
           ),
           border: border(Colors.transparent, 0),
-          enabledBorder: borderColor == null
-              ? border(Colors.transparent, 0)
-              : border(borderColor, 1.6),
-          focusedBorder: border(borderColor ?? _accent, 1.6),
+          enabledBorder: border(borderColor ?? _grey, 1),
+          focusedBorder: border(borderColor ?? const Color(0xFF262626), 1.2),
         ),
       ),
     );
@@ -548,7 +543,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       password: true,
     ),
     Align(
-      alignment: Alignment.centerRight,
+      alignment: Alignment.center,
       child: TextButton(
         onPressed: _busy
             ? null
@@ -748,21 +743,6 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             0; // फ़ोन का कीबोर्ड खुला है
         return Scaffold(
           backgroundColor: _bg,
-          appBar: AppBar(
-            backgroundColor: _bg,
-            elevation: 0,
-            actions: [
-              TextButton(
-                onPressed: () => widget.settings.update(
-                  widget.settings.value.copyWith(hindi: !hindi),
-                ),
-                child: Text(
-                  hindi ? 'English' : 'हिंदी',
-                  style: TextStyle(color: _muted),
-                ),
-              ),
-            ],
-          ),
           body: SafeArea(
             child: Column(
               children: [
@@ -773,29 +753,23 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                     physics: kbOpen ? const ClampingScrollPhysics() : null,
                     children: [
                       Center(
-                        child: Container(
-                          width: kbOpen ? 56 : 96,
-                          height: kbOpen ? 56 : 96,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: _fieldBg,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: _accent, width: 1.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                blurRadius: 22,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                        child: TextButton(
+                          onPressed: () => widget.settings.update(
+                            widget.settings.value.copyWith(hindi: !hindi),
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.asset(
-                              'assets/images/app_logo.png',
-                              fit: BoxFit.contain,
-                              cacheWidth: 300,
-                            ),
+                          child: Text(
+                            hindi ? 'English ⌄' : 'हिंदी ⌄',
+                            style: TextStyle(color: _muted),
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            'assets/images/app_logo.png',
+                            width: kbOpen ? 56 : 84,
+                            height: kbOpen ? 56 : 84,
                           ),
                         ),
                       ),
@@ -832,25 +806,31 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _accent,
-                            side: BorderSide(color: _accent),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _accent,
+                              side: BorderSide(color: _accent),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
-                          ),
-                          onPressed: () => _set(() {
-                            _tab = _tab == 0 ? 1 : 0;
-                            _error = null;
-                            _info = null;
-                            _awaitingVerify = false;
-                          }),
-                          child: Text(
-                            _tab == 0
-                                ? l.t('नया अकाउंट बनाएँ', 'Create new account')
-                                : l.t('लॉगिन पर लौटें', 'Back to sign in'),
+                            onPressed: () => _set(() {
+                              _tab = _tab == 0 ? 1 : 0;
+                              _error = null;
+                              _info = null;
+                              _awaitingVerify = false;
+                            }),
+                            child: Text(
+                              _tab == 0
+                                  ? l.t(
+                                      'नया अकाउंट बनाएँ',
+                                      'Create new account',
+                                    )
+                                  : l.t('लॉगिन पर लौटें', 'Back to sign in'),
+                            ),
                           ),
                         ),
                         SizedBox(height: 14),
