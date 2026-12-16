@@ -542,6 +542,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       icon: Icons.lock_outline,
       password: true,
     ),
+    _primary(l.t('लॉगिन करें', 'Sign in'), () => _login(l)),
+    const SizedBox(height: 12),
     Align(
       alignment: Alignment.center,
       child: TextButton(
@@ -558,8 +560,6 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         ),
       ),
     ),
-    const SizedBox(height: 6),
-    _primary(l.t('लॉगिन करें', 'Sign in'), () => _login(l)),
   ];
 
   Widget _statusBox({
@@ -763,6 +763,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 50),
                       Center(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
@@ -773,7 +774,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      SizedBox(height: 40),
+                      SizedBox(height: 90),
                       ...(_tab == 0 ? _loginFields(l) : _signupFields(l)),
                       if (_busy) ...[
                         SizedBox(height: 14),
