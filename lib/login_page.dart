@@ -19,15 +19,6 @@ import 'session_vault.dart';
 
 import 'forgot_page.dart';
 
-const Color _bg = Color(0xFFFFFFFF);
-const Color _fieldBg = Color(0xFFF3EDF7);
-const Color _accent = Color(0xFF6750A4);
-const Color _onAccent = Color(0xFFFFFFFF);
-const Color _muted = Color(0xFF49454F);
-const Color _text = Color(0xFF1C1B1F);
-const Color _danger = Color(0xFFB3261E);
-const Color _ok = Color(0xFF1B7F3B);
-
 class Lx {
   const Lx(this.h);
   final bool h;
@@ -47,6 +38,22 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
+  // फ़ोन की सिस्टम Light/Dark सेटिंग के हिसाब से रंग (Instagram जैसा)।
+  bool get _lpDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _bg => _lpDark ? const Color(0xFF0B0D12) : const Color(0xFFFFFFFF);
+  Color get _fieldBg =>
+      _lpDark ? const Color(0xFF14161C) : const Color(0xFFFFFFFF);
+  Color get _accent =>
+      _lpDark ? const Color(0xFF3B7BF6) : const Color(0xFF0A66E8);
+  Color get _onAccent => const Color(0xFFFFFFFF);
+  Color get _muted =>
+      _lpDark ? const Color(0xFF9AA6B8) : const Color(0xFF49454F);
+  Color get _text =>
+      _lpDark ? const Color(0xFFFFFFFF) : const Color(0xFF1C1B1F);
+  Color get _danger =>
+      _lpDark ? const Color(0xFFF2B8B5) : const Color(0xFFB3261E);
+  Color get _ok => _lpDark ? const Color(0xFF7BD88F) : const Color(0xFF1B7F3B);
+
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _username = TextEditingController();
@@ -475,12 +482,12 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
         onChanged: onChanged,
         keyboardType: type,
         obscureText: password && _obscure,
-        style: const TextStyle(color: _text, fontSize: 15),
+        style: TextStyle(color: _text, fontSize: 15),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          labelStyle: const TextStyle(color: _muted),
-          floatingLabelStyle: const TextStyle(color: _accent),
+          labelStyle: TextStyle(color: _muted),
+          floatingLabelStyle: TextStyle(color: _accent),
           hintStyle: const TextStyle(color: Color(0xFF6F6A78)),
           prefixIcon: Icon(icon, color: _muted),
           suffixIcon: password
@@ -552,7 +559,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
               ),
         child: Text(
           l.t('पासवर्ड भूल गए?', 'Forgot password?'),
-          style: const TextStyle(color: _accent, fontSize: 13),
+          style: TextStyle(color: _accent, fontSize: 13),
         ),
       ),
     ),
@@ -598,12 +605,12 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               for (final line in lines)
                 Text(
                   line,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: _muted, fontSize: 13),
+                  style: TextStyle(color: _muted, fontSize: 13),
                 ),
               const SizedBox(height: 16),
               _primary(button, onButton),
@@ -670,13 +677,13 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
             'A verification link was sent to your email.',
           ),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _muted, fontSize: 13),
+          style: TextStyle(color: _muted, fontSize: 13),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Text(
           '${l.t('यूज़रनेम इस समय तक आपके लिए रखा गया है', 'Your username is held for')}: $timeStr ${l.t('मिनट बाकी', 'min left')}',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _accent, fontSize: 13),
+          style: TextStyle(color: _accent, fontSize: 13),
         ),
       ];
     }
@@ -751,7 +758,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                 ),
                 child: Text(
                   hindi ? 'English' : 'हिंदी',
-                  style: const TextStyle(color: _muted),
+                  style: TextStyle(color: _muted),
                 ),
               ),
             ],
@@ -790,28 +797,28 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 40),
+                      SizedBox(height: 40),
                       ...(_tab == 0 ? _loginFields(l) : _signupFields(l)),
                       if (_busy) ...[
-                        const SizedBox(height: 14),
-                        const Center(
+                        SizedBox(height: 14),
+                        Center(
                           child: CircularProgressIndicator(color: _accent),
                         ),
                       ],
                       if (_info != null) ...[
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Text(
                           _info!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: _ok, fontSize: 13),
+                          style: TextStyle(color: _ok, fontSize: 13),
                         ),
                       ],
                       if (_error != null) ...[
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         Text(
                           _error!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: _danger, fontSize: 13),
+                          style: TextStyle(color: _danger, fontSize: 13),
                         ),
                       ],
                     ],
@@ -826,7 +833,7 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _accent,
-                            side: const BorderSide(color: _accent),
+                            side: BorderSide(color: _accent),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -844,8 +851,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                                 : l.t('लॉगिन पर लौटें', 'Back to sign in'),
                           ),
                         ),
-                        const SizedBox(height: 14),
-                        const Text(
+                        SizedBox(height: 14),
+                        Text(
                           'GSTAR HOME',
                           style: TextStyle(color: _muted, fontSize: 12),
                         ),
