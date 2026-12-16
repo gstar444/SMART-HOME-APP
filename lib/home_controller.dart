@@ -349,6 +349,16 @@ class HomeController extends ChangeNotifier {
     if (dev != null) await store.restoreBoardTokenFromVault(dev.tokenKey);
     await local.reloadToken();
     var c = await store.loadCloud();
+    if (c == null) {
+      // फ़ोन में नहीं: अकाउंट के Firestore से पासवर्ड-रहित सेटिंग (पासवर्ड एक बार फिर डालना होगा)।
+      final m = await CloudStore.loadConfig();
+      final mqttPart = m?['mqtt'];
+      if (mqttPart is Map) {
+        c = CloudConfig.fromJson(Map<String, dynamic>.from(mqttPart));
+        await store.saveCloud(c);
+      }
+    }
+    // Firestore से लिया हो या फ़ोन से: पासवर्ड vault से (नए फ़ोन पर भी)।
     if (c != null && c.password.isEmpty && store.vaultReader != null) {
       try {
         final pw = await store.vaultReader!('mqttPassword');
@@ -365,15 +375,6 @@ class HomeController extends ChangeNotifier {
         }
       } catch (_) {
         // vault न खुले तो पासवर्ड खाली रहेगा
-      }
-    }
-    if (c == null) {
-      // फ़ोन में नहीं: अकाउंट के Firestore से पासवर्ड-रहित सेटिंग (पासवर्ड एक बार फिर डालना होगा)।
-      final m = await CloudStore.loadConfig();
-      final mqttPart = m?['mqtt'];
-      if (mqttPart is Map) {
-        c = CloudConfig.fromJson(Map<String, dynamic>.from(mqttPart));
-        await store.saveCloud(c);
       }
     }
     if (c != null) await mqtt.configure(c);
