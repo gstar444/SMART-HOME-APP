@@ -226,6 +226,10 @@ class Esp32Controller extends ChangeNotifier
   bool _disposed = false;
   bool _adopting = false;
   int _failures = 0;
+  DateTime? _lastRediscover; // नया IP खोजने की आख़िरी कोशिश
+  Duration _rediscoverGap = const Duration(
+    seconds: 20,
+  ); // नाकाम होने पर बढ़ती, 5 मिनट तक
   String? _token;
   DateTime? _lastSample;
 
@@ -397,12 +401,36 @@ class Esp32Controller extends ChangeNotifier
         // टोकन गलत हो तो 'ऑफ़लाइन' नहीं, साफ़ संदेश दिखाएँ (ESP32 तो चालू है)।
         final isAuth = e is ApiException && e.kind == ApiErrorKind.auth;
         _authFailed = isAuth;
-        if (_failures >= 2 && !isAuth) _online = false;
+        if (_failures >= 2 && !isAuth) {
+          _online = false;
+          unawaited(_rediscover()); // सेव IP न चले तो नया पता खुद खोजें
+        }
       }
     } finally {
       _refreshing = false;
       if (deviceAtStart == _settings.value.activeDevice) _loaded = true;
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// सेव IP न चले (जैसे hotspot का 192.168.4.1 या पुराना router IP) तो नया पता खोजकर सेव करें।
+  /// नाकाम होने पर गैप बढ़ता है (20 सेकंड से 5 मिनट तक)।
+  Future<void> _rediscover() async {
+    final now = DateTime.now();
+    final last = _lastRediscover;
+    if (last != null && now.difference(last) < _rediscoverGap) return;
+    _lastRediscover = now;
+    final found = await findUrl();
+    if (found != null) {
+      _rediscoverGap = const Duration(seconds: 20);
+      if (found != _settings.value.activeUrl) {
+        await _settings.setActiveUrl(found);
+      }
+    } else {
+      final next = _rediscoverGap * 2;
+      _rediscoverGap = next > const Duration(minutes: 5)
+          ? const Duration(minutes: 5)
+          : next;
     }
   }
 
