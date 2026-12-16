@@ -479,6 +479,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       child: TextField(
         controller: controller,
         enabled: !_busy,
+        // कीबोर्ड खुलने पर यह फ़ील्ड अपने-आप कीबोर्ड के ऊपर रहे।
+        scrollPadding: const EdgeInsets.only(bottom: 160),
         onChanged: onChanged,
         keyboardType: type,
         obscureText: password && _obscure,
