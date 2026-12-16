@@ -479,8 +479,6 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
       child: TextField(
         controller: controller,
         enabled: !_busy,
-        // कीबोर्ड खुलने पर यह फ़ील्ड अपने-आप कीबोर्ड के ऊपर रहे।
-        scrollPadding: const EdgeInsets.only(bottom: 160),
         onChanged: onChanged,
         keyboardType: type,
         obscureText: password && _obscure,
@@ -771,6 +769,8 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    // कीबोर्ड खुलने पर फ़ॉर्म ऊपर ही टिका रहे (Instagram की तरह), दोनों फ़ील्ड पर एक ही जगह।
+                    physics: kbOpen ? const ClampingScrollPhysics() : null,
                     children: [
                       Center(
                         child: Container(
