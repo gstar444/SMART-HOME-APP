@@ -428,8 +428,8 @@ class Esp32Controller extends ChangeNotifier
       }
     } else {
       final next = _rediscoverGap * 2;
-      _rediscoverGap = next > const Duration(minutes: 5)
-          ? const Duration(minutes: 5)
+      _rediscoverGap = next > const Duration(seconds: 60)
+          ? const Duration(seconds: 60)
           : next;
     }
   }
