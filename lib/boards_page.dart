@@ -33,6 +33,19 @@ class BoardsPage extends StatefulWidget {
 
 class _BoardsPageState extends State<BoardsPage> {
   bool _busy = false;
+  FirmwareRelease?
+  _latestFw; // GitHub पर सबसे नया firmware (एक बार, screen खुलते ही)
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLatestFw();
+  }
+
+  Future<void> _loadLatestFw() async {
+    final r = await fetchLatestFirmware();
+    if (mounted) setState(() => _latestFw = r);
+  }
 
   void _snack(String text) {
     if (!mounted) return;
@@ -607,6 +620,41 @@ class _BoardsPageState extends State<BoardsPage> {
     }
   }
 
+  // बोर्ड के version से नया हो तो उसका version, वरना null।
+  String? _newerFw(BoardStatus? st) {
+    final latest = _latestFw;
+    if (st == null || latest == null || st.fw.isEmpty) return null;
+    return isNewerVersion(latest.version, st.fw) ? latest.version : null;
+  }
+
+  // बोर्ड कार्ड पर सीधा दिखने वाला अपडेट (नया version हो तो ही)।
+  Widget _fwBanner(Tr tr, int index, String current, String latest) {
+    final hi = tr.hi;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            hi
+                ? 'Firmware अपडेट उपलब्ध: $latest'
+                : 'Firmware update available: $latest',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: 6),
+        FilledButton(
+          onPressed: _busy ? null : () => _firmwareUpdate(tr, index, current),
+          child: Text(hi ? 'अभी अपडेट करें' : 'Update now'),
+        ),
+      ],
+    );
+  }
+
   Widget _tile(BuildContext context, Tr tr, AppSettings s, _Entry e) {
     final st = e.status;
     final d = e.device;
@@ -632,7 +680,17 @@ class _BoardsPageState extends State<BoardsPage> {
         color: color,
       ),
       title: Text(name.isEmpty ? tr.unnamedBoard : name),
-      subtitle: Text(lines.join('\n')),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(lines.join('\n')),
+          if (index != null && st != null && _newerFw(st) != null) ...[
+            const SizedBox(height: 8),
+            _fwBanner(tr, index, st.fw, _newerFw(st)!),
+          ],
+        ],
+      ),
       isThreeLine: lines.length > 2,
       trailing: index == null
           ? null
