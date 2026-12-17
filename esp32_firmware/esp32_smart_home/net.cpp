@@ -153,6 +153,7 @@ void netWifiStatusToJson(JsonObject o) {
 void netScanRequest() {
   scanRetries = 0;
   scanHoldUntil = millis() + 20000UL;   // 20 s तक router की कोशिश रुकेगी
+  if (!netStaUp()) WiFi.disconnect();   // router बंद हो तो connect की कोशिश रोकें; router से जुड़े हों तो कनेक्शन नहीं टूटेगा
   WiFi.scanDelete();
   WiFi.scanNetworks(true);
 }
