@@ -22,7 +22,7 @@
 #include "config_model.h"
 #include "core_logic.h"
 
-#define FW_VERSION "4.0.0"
+#define FW_VERSION "4.1.0"
 
 // Optional DHT22 temperature/humidity sensor (as in firmware v3). Set HAS_DHT to 0 if you
 // do not have the "DHT sensor library" installed or no sensor wired.
