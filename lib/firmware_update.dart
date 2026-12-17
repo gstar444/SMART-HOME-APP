@@ -25,8 +25,9 @@ class FirmwareRelease {
 Future<FirmwareRelease?> fetchLatestFirmware() async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
   try {
-    final req = await client.getUrl(Uri.parse(
-        'https://api.github.com/repos/$kFirmwareRepo/releases/latest'));
+    final req = await client.getUrl(
+      Uri.parse('https://api.github.com/repos/$kFirmwareRepo/releases/latest'),
+    );
     req.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
     req.headers.set(HttpHeaders.userAgentHeader, 'GSTAR-HOME-app');
     final res = await req.close();
@@ -103,19 +104,23 @@ Future<String?> uploadFirmware({
   required String token,
   required Uint8List bin,
 }) async {
-  final base =
-      boardUrl.endsWith('/') ? boardUrl.substring(0, boardUrl.length - 1) : boardUrl;
+  final base = boardUrl.endsWith('/')
+      ? boardUrl.substring(0, boardUrl.length - 1)
+      : boardUrl;
   final hash = md5.convert(bin).toString();
   final boundary = 'gstarfw${DateTime.now().microsecondsSinceEpoch}';
   final head = utf8.encode(
-      '--$boundary\r\nContent-Disposition: form-data; name="firmware"; '
-      'filename="firmware.bin"\r\nContent-Type: application/octet-stream\r\n\r\n');
+    '--$boundary\r\nContent-Disposition: form-data; name="firmware"; '
+    'filename="firmware.bin"\r\nContent-Type: application/octet-stream\r\n\r\n',
+  );
   final tail = utf8.encode('\r\n--$boundary--\r\n');
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
   try {
     final req = await client.postUrl(Uri.parse('$base/api/v2/ota'));
-    req.headers.set(HttpHeaders.contentTypeHeader,
-        'multipart/form-data; boundary=$boundary');
+    req.headers.set(
+      HttpHeaders.contentTypeHeader,
+      'multipart/form-data; boundary=$boundary',
+    );
     req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
     req.headers.set('X-MD5', hash);
     req.contentLength = head.length + bin.length + tail.length;
